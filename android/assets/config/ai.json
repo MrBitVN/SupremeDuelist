@@ -1,0 +1,133 @@
+{
+  "difficulties": {
+    "EASY": {
+      "label": "Easy",
+      "reactionDelaySeconds": 0.42,
+      "aimErrorDegrees": 18.0,
+      "aggression": 0.42,
+      "dodgeChance": 0.15,
+      "blockChance": 0.20,
+      "jumpProbability": 0.28,
+      "recoveryJumpProbability": 0.60,
+      "hazardAvoidRadius": 1.8,
+      "preferredRangeScale": 1.15,
+      "winCoins": 25,
+      "loseCoins": 10
+    },
+    "NORMAL": {
+      "label": "Normal",
+      "reactionDelaySeconds": 0.22,
+      "aimErrorDegrees": 8.0,
+      "aggression": 0.70,
+      "dodgeChance": 0.42,
+      "blockChance": 0.48,
+      "jumpProbability": 0.48,
+      "recoveryJumpProbability": 0.85,
+      "hazardAvoidRadius": 2.6,
+      "preferredRangeScale": 1.0,
+      "winCoins": 45,
+      "loseCoins": 15
+    },
+    "HARD": {
+      "label": "Hard",
+      "reactionDelaySeconds": 0.10,
+      "aimErrorDegrees": 2.0,
+      "aggression": 0.92,
+      "dodgeChance": 0.72,
+      "blockChance": 0.78,
+      "jumpProbability": 0.70,
+      "recoveryJumpProbability": 0.98,
+      "hazardAvoidRadius": 3.4,
+      "preferredRangeScale": 0.95,
+      "winCoins": 75,
+      "loseCoins": 20
+    }
+  },
+  "survival": {
+    "maxSimultaneousEnemies": 4,
+    "baseEnemyCount": 2,
+    "enemiesPerWaveStep": 2,
+    "maxEnemiesPerWave": 10,
+    "hpScalePerWave": 0.10,
+    "damageScalePerWave": 0.08,
+    "speedScalePerWave": 0.03,
+    "bossWaveInterval": 10,
+    "coinsPerWaveCleared": 15,
+    "offStageRelocateSeconds": 3.5,
+    "spawnDelaySeconds": 0.65,
+    "enemyTypes": [
+      {
+        "id": "GRUNT",
+        "name": "Grunt",
+        "hpMultiplier": 0.65,
+        "damageMultiplier": 0.80,
+        "speedMultiplier": 0.92,
+        "difficulty": "EASY",
+        "weapons": ["sword", "spear"],
+        "colorHex": "#FF6B6B"
+      },
+      {
+        "id": "FAST",
+        "name": "Fast",
+        "hpMultiplier": 0.55,
+        "damageMultiplier": 0.85,
+        "speedMultiplier": 1.18,
+        "difficulty": "NORMAL",
+        "weapons": ["sword", "lightning_wand"],
+        "colorHex": "#FFD166"
+      },
+      {
+        "id": "HEAVY",
+        "name": "Heavy",
+        "hpMultiplier": 1.25,
+        "damageMultiplier": 1.15,
+        "speedMultiplier": 0.78,
+        "difficulty": "NORMAL",
+        "weapons": ["hammer", "shield"],
+        "colorHex": "#F78C6B"
+      },
+      {
+        "id": "RANGED",
+        "name": "Ranged",
+        "hpMultiplier": 0.65,
+        "damageMultiplier": 0.90,
+        "speedMultiplier": 0.95,
+        "difficulty": "NORMAL",
+        "weapons": ["bow", "bomb", "hook"],
+        "colorHex": "#C77DFF"
+      },
+      {
+        "id": "BOSS",
+        "name": "Boss",
+        "hpMultiplier": 2.40,
+        "damageMultiplier": 1.35,
+        "speedMultiplier": 1.02,
+        "difficulty": "HARD",
+        "weapons": ["hammer", "lightning_wand", "sword"],
+        "colorHex": "#FF2A55"
+      }
+    ],
+    "buffs": [
+      {
+        "id": "MAX_HP",
+        "label": "+25 Max HP",
+        "value": 25.0
+      },
+      {
+        "id": "ATK_UP",
+        "label": "+15% ATK",
+        "value": 0.15
+      },
+      {
+        "id": "SPEED_UP",
+        "label": "+12% Speed",
+        "value": 0.12
+      },
+      {
+        "id": "HEAL",
+        "label": "Heal 45%",
+        "value": 0.45
+      }
+    ]
+  }
+}

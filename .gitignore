@@ -1,0 +1,11 @@
+.gradle/
+build/
+*/build/
+local.properties
+*.iml
+.idea/
+android/libs/
+ios/build/
+ios/Payload/
+ios/*.xcodeproj/
+ios/*.ipa

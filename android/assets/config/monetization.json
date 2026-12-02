@@ -1,0 +1,49 @@
+{
+  "interstitial": {
+    "everyNMatches": 3,
+    "skipFirstNMatches": 2,
+    "cooldownSeconds": 90.0
+  },
+  "rewarded": {
+    "doubleCoinsMultiplier": 2,
+    "survivalRevivesPerRun": 1
+  },
+  "adUnits": {
+    "todoNote": "TODO: Replace Google test ad unit IDs with production AdMob IDs before release.",
+    "androidInterstitialTestId": "ca-app-pub-3940256099942544/1033173712",
+    "androidRewardedTestId": "ca-app-pub-3940256099942544/5224354917",
+    "iosInterstitialTestId": "ca-app-pub-3940256099942544/4411468910",
+    "iosRewardedTestId": "ca-app-pub-3940256099942544/1712485313",
+    "maxAdContentRating": "T"
+  },
+  "products": [
+    {
+      "id": "remove_ads",
+      "title": "Remove Ads",
+      "priceDisplay": "$2.99",
+      "consumable": false,
+      "coins": 0
+    },
+    {
+      "id": "coins_s",
+      "title": "Coin Pack S",
+      "priceDisplay": "$0.99",
+      "consumable": true,
+      "coins": 500
+    },
+    {
+      "id": "coins_m",
+      "title": "Coin Pack M",
+      "priceDisplay": "$2.99",
+      "consumable": true,
+      "coins": 1800
+    },
+    {
+      "id": "coins_l",
+      "title": "Coin Pack L",
+      "priceDisplay": "$4.99",
+      "consumable": true,
+      "coins": 4000
+    }
+  ]
+}

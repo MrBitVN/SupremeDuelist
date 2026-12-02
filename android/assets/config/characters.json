@@ -1,0 +1,145 @@
+{
+  "characters": [
+    {
+      "id": "ember",
+      "name": "Ember",
+      "bodyColor": "#E53935",
+      "accentColor": "#FF9800",
+      "trailColor": "#FF6D00",
+      "accessory": "FLAME_SCARF",
+      "trailType": "ORANGE_TRAIL",
+      "statSummary": "+5% knockback",
+      "unlockCost": 0,
+      "stats": {
+        "knockbackMultiplier": 1.05
+      }
+    },
+    {
+      "id": "volt",
+      "name": "Volt",
+      "bodyColor": "#FDD835",
+      "accentColor": "#FFFFFF",
+      "trailColor": "#FFEE58",
+      "accessory": "LIGHTNING_CREST",
+      "trailType": "YELLOW_SPARKS",
+      "statSummary": "+5% speed",
+      "unlockCost": 0,
+      "stats": {
+        "speedMultiplier": 1.05
+      }
+    },
+    {
+      "id": "shade",
+      "name": "Shade",
+      "bodyColor": "#424242",
+      "accentColor": "#9C27B0",
+      "trailColor": "#AB47BC",
+      "accessory": "SMOKE_CAPE",
+      "trailType": "PURPLE_SMOKE",
+      "statSummary": "+5% dash",
+      "unlockCost": 500,
+      "stats": {
+        "dashMultiplier": 1.05
+      }
+    },
+    {
+      "id": "frost",
+      "name": "Frost",
+      "bodyColor": "#81D4FA",
+      "accentColor": "#E1F5FE",
+      "trailColor": "#FFFFFF",
+      "accessory": "SNOWFLAKE_PIN",
+      "trailType": "WHITE_MIST",
+      "statSummary": "+5% HP",
+      "unlockCost": 800,
+      "stats": {
+        "hpMultiplier": 1.05
+      }
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "bodyColor": "#43A047",
+      "accentColor": "#A5D6A7",
+      "trailColor": "#8D6E63",
+      "accessory": "SHOULDER_ARMOR",
+      "trailType": "DUST_CLOUDS",
+      "statSummary": "+5% damage, -3% speed",
+      "unlockCost": 1200,
+      "stats": {
+        "damageMultiplier": 1.05,
+        "speedMultiplier": 0.97
+      }
+    },
+    {
+      "id": "ronin",
+      "name": "Ronin",
+      "bodyColor": "#212121",
+      "accentColor": "#B0BEC5",
+      "trailColor": "#CFD8DC",
+      "accessory": "LONG_COAT",
+      "trailType": "LONG_SLASH",
+      "statSummary": "+5% weapon range",
+      "unlockCost": 1500,
+      "stats": {
+        "rangeMultiplier": 1.05
+      }
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "bodyColor": "#00E5FF",
+      "accentColor": "#2979FF",
+      "trailColor": "#40C4FF",
+      "accessory": "ROUND_GOGGLES",
+      "trailType": "BLUE_RING",
+      "statSummary": "+5% attack speed",
+      "unlockCost": 2000,
+      "stats": {
+        "attackSpeedMultiplier": 1.05
+      }
+    },
+    {
+      "id": "bloom",
+      "name": "Bloom",
+      "bodyColor": "#F48FB1",
+      "accentColor": "#F8BBD0",
+      "trailColor": "#FF80AB",
+      "accessory": "FLOWER_PIN",
+      "trailType": "PETALS",
+      "statSummary": "+5% heal in Survival",
+      "unlockCost": 2500,
+      "stats": {
+        "healMultiplier": 1.05
+      }
+    },
+    {
+      "id": "mecha",
+      "name": "Mecha",
+      "bodyColor": "#FB8C00",
+      "accentColor": "#263238",
+      "trailColor": "#FFB300",
+      "accessory": "GEAR_VISOR",
+      "trailType": "SPARKS",
+      "statSummary": "+5% armor",
+      "unlockCost": 3000,
+      "stats": {
+        "armorReduction": 0.05
+      }
+    },
+    {
+      "id": "phantom",
+      "name": "Phantom",
+      "bodyColor": "#EDE7F6",
+      "accentColor": "#7E57C2",
+      "trailColor": "#B388FF",
+      "accessory": "GLOWING_EYES",
+      "trailType": "VIOLET_AURA",
+      "statSummary": "+5% jump",
+      "unlockCost": 4000,
+      "stats": {
+        "jumpMultiplier": 1.05
+      }
+    }
+  ]
+}

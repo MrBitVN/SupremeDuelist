@@ -1,0 +1,25 @@
+name: StickClashArena
+options:
+  bundleIdPrefix: com.stickclasharena
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  StickClashArena:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: StickClashArena
+      - path: ../android/assets/config
+        buildPhase: resources
+        type: folder
+    info:
+      path: StickClashArena/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.stickclasharena.ios
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""

@@ -1,0 +1,177 @@
+package com.stickclasharena.characters
+
+import com.badlogic.gdx.math.Vector2
+import com.stickclasharena.combat.HurtboxComponent
+import com.stickclasharena.core.FighterInputState
+import com.stickclasharena.data.BalanceConfig
+import com.stickclasharena.data.CharacterDefinition
+import com.stickclasharena.physics.RagdollRig
+import com.stickclasharena.physics.RagdollState
+import com.stickclasharena.weapons.Weapon
+import com.stickclasharena.weapons.WeaponContext
+import kotlin.math.abs
+import kotlin.math.sign
+
+/**
+ * Translates FighterInputState into physics movement (walk, variable-height jump,
+ * optional double jump, dash with invulnerability) and equipped weapon attacks.
+ */
+class FighterController(
+    val fighterId: Int,
+    val rig: RagdollRig,
+    val hurtbox: HurtboxComponent,
+    private val balance: BalanceConfig,
+    var weapon: Weapon,
+    val character: CharacterDefinition? = null
+) {
+    var facingDir: Float = if (fighterId == 1) 1f else -1f
+        private set
+
+    var atkMultiplier: Float = character?.stats?.damageMultiplier ?: 1f
+    var speedMultiplier: Float = character?.stats?.speedMultiplier ?: 1f
+    val knockbackMultiplier: Float get() = character?.stats?.knockbackMultiplier ?: 1f
+    val rangeMultiplier: Float get() = character?.stats?.rangeMultiplier ?: 1f
+    val attackSpeedMultiplier: Float get() = character?.stats?.attackSpeedMultiplier ?: 1f
+    val dashMultiplier: Float get() = character?.stats?.dashMultiplier ?: 1f
+    val jumpMultiplier: Float get() = character?.stats?.jumpMultiplier ?: 1f
+
+    var isGrounded: Boolean = false
+    private var coyoteTimer: Float = 0f
+    private var jumpsRemaining: Int = if (balance.movement.doubleJumpEnabled) 2 else 1
+
+    var dashCooldownTimer: Float = 0f
+        private set
+    private var dashTimer: Float = 0f
+    private var dashDir: Float = 1f
+
+    var attackCooldownTimer: Float = 0f
+        private set
+
+    private var pendingJump = false
+    private var pendingDash = false
+    private var pendingAttack = false
+    private var latestInput = FighterInputState()
+
+    fun captureFrameInput(input: FighterInputState) {
+        latestInput = input
+        if (input.jumpPressed) pendingJump = true
+        if (input.dashPressed) pendingDash = true
+        if (input.attackPressed) pendingAttack = true
+    }
+
+    fun updateFixed(dt: Float, groundedNow: Boolean, weaponCtx: WeaponContext) {
+        rig.updateTimers(dt)
+        hurtbox.update(dt)
+        hurtbox.facingDir = facingDir
+
+        if (dashCooldownTimer > 0f) dashCooldownTimer = (dashCooldownTimer - dt).coerceAtLeast(0f)
+        if (dashTimer > 0f) dashTimer = (dashTimer - dt).coerceAtLeast(0f)
+        if (attackCooldownTimer > 0f) attackCooldownTimer = (attackCooldownTimer - dt).coerceAtLeast(0f)
+
+        isGrounded = groundedNow
+        if (groundedNow) {
+            coyoteTimer = balance.movement.coyoteTimeSeconds
+            jumpsRemaining = if (balance.movement.doubleJumpEnabled) 2 else 1
+        } else if (coyoteTimer > 0f) {
+            coyoteTimer = (coyoteTimer - dt).coerceAtLeast(0f)
+        }
+
+        if (rig.state != RagdollState.ALIVE) {
+            hurtbox.isBlocking = false
+            pendingJump = false
+            pendingDash = false
+            pendingAttack = false
+            return
+        }
+
+        val input = latestInput
+        if (abs(input.moveX) > balance.controls.joystickDeadZone) {
+            facingDir = sign(input.moveX)
+            hurtbox.facingDir = facingDir
+        }
+
+        handleMovement(input, groundedNow)
+        handleJump(input)
+        handleDash(input)
+        weapon.onUpdate(weaponCtx, dt, input)
+        if (pendingAttack) {
+            pendingAttack = false
+            weapon.onAttack(weaponCtx, input)
+        }
+    }
+
+    private fun handleMovement(input: FighterInputState, groundedNow: Boolean) {
+        if (dashTimer > 0f) {
+            val torsoVel = rig.torso.linearVelocity
+            rig.torso.setLinearVelocity(dashDir * balance.movement.dashImpulse * dashMultiplier, torsoVel.y * 0.25f)
+            return
+        }
+
+        val move = input.moveX
+        val targetVx = move * balance.movement.moveSpeed * speedMultiplier + if (groundedNow) rig.groundVelocityX else 0f
+        val currentVx = rig.torso.linearVelocity.x
+        val control = if (groundedNow) 1f else balance.movement.airControlMultiplier
+        val forceX = (targetVx - currentVx) * balance.movement.moveAcceleration * control
+        rig.torso.applyForceToCenter(forceX, 0f, true)
+    }
+
+    private fun handleJump(input: FighterInputState) {
+        if (pendingJump) {
+            pendingJump = false
+            val canGroundJump = isGrounded || coyoteTimer > 0f
+            if (canGroundJump) {
+                val vel = rig.torso.linearVelocity
+                rig.torso.setLinearVelocity(vel.x, 0f)
+                rig.torso.applyLinearImpulse(
+                    0f,
+                    balance.movement.jumpImpulse * jumpMultiplier * rig.torso.mass,
+                    rig.torso.worldCenter.x,
+                    rig.torso.worldCenter.y,
+                    true
+                )
+                coyoteTimer = 0f
+                jumpsRemaining = if (balance.movement.doubleJumpEnabled) 1 else 0
+            } else if (balance.movement.doubleJumpEnabled && jumpsRemaining > 0) {
+                val vel = rig.torso.linearVelocity
+                rig.torso.setLinearVelocity(vel.x, 0f)
+                rig.torso.applyLinearImpulse(
+                    0f,
+                    balance.movement.doubleJumpImpulse * jumpMultiplier * rig.torso.mass,
+                    rig.torso.worldCenter.x,
+                    rig.torso.worldCenter.y,
+                    true
+                )
+                jumpsRemaining--
+            }
+        }
+
+        // Variable-height jump cut when jump button is released mid-ascent
+        if (!input.jumpHeld && rig.torso.linearVelocity.y > 0f && dashTimer <= 0f) {
+            val vel = rig.torso.linearVelocity
+            rig.torso.setLinearVelocity(vel.x, vel.y * balance.movement.jumpCutVelocityMultiplier)
+        }
+    }
+
+    private fun handleDash(input: FighterInputState) {
+        if (!pendingDash) return
+        pendingDash = false
+        if (dashCooldownTimer > 0f) return
+
+        dashDir = if (abs(input.moveX) > balance.controls.joystickDeadZone) sign(input.moveX) else facingDir
+        dashTimer = balance.movement.dashDuration
+        dashCooldownTimer = balance.movement.dashCooldown
+        hurtbox.invulnerableTimer = balance.movement.dashInvulnerabilitySeconds
+    }
+
+    fun resetTimers() {
+        coyoteTimer = 0f
+        jumpsRemaining = if (balance.movement.doubleJumpEnabled) 2 else 1
+        dashCooldownTimer = 0f
+        dashTimer = 0f
+        attackCooldownTimer = 0f
+        pendingJump = false
+        pendingDash = false
+        pendingAttack = false
+        weapon.reset()
+    }
+}
