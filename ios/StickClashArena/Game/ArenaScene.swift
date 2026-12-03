@@ -1,4 +1,5 @@
 // Mirrors: core/src/main/kotlin/com/stickclasharena/core/StickClashGame.kt
+//          core/src/main/kotlin/com/stickclasharena/characters/StickmanRenderer.kt
 //          core/src/main/kotlin/com/stickclasharena/maps/MapBuilder.kt
 //          core/src/main/kotlin/com/stickclasharena/modes/SportsMode.kt
 //          core/src/main/kotlin/com/stickclasharena/modes/SurvivalMode.kt
@@ -19,18 +20,70 @@ final class ArenaMatchState: ObservableObject {
     @Published var coinsEarned: Int = 0
 }
 
+private final class FighterEntity {
+    let index: Int
+    let root: SKNode
+    let weaponNode: SKShapeNode
+    let hpFill: SKShapeNode
+    let lagFill: SKShapeNode
+    let weapon: WeaponCfg
+    var hp: CGFloat = 100
+    var maxHp: CGFloat = 100
+    var facingRight: Bool
+    var cooldownTimer: TimeInterval = 0
+    var portalCooldown: TimeInterval = 0
+
+    init(index: Int, root: SKNode, weaponNode: SKShapeNode, hpFill: SKShapeNode, lagFill: SKShapeNode, weapon: WeaponCfg, facingRight: Bool) {
+        self.index = index
+        self.root = root
+        self.weaponNode = weaponNode
+        self.hpFill = hpFill
+        self.lagFill = lagFill
+        self.weapon = weapon
+        self.facingRight = facingRight
+    }
+}
+
+private final class ProjectileEntity {
+    let node: SKShapeNode
+    let ownerIdx: Int
+    let damage: CGFloat
+    let knockback: CGFloat
+    var vx: CGFloat
+    var vy: CGFloat
+    var life: TimeInterval = 2.0
+
+    init(node: SKShapeNode, ownerIdx: Int, damage: CGFloat, knockback: CGFloat, vx: CGFloat, vy: CGFloat) {
+        self.node = node
+        self.ownerIdx = ownerIdx
+        self.damage = damage
+        self.knockback = knockback
+        self.vx = vx
+        self.vy = vy
+    }
+}
+
 final class ArenaScene: SKScene, SKPhysicsContactDelegate {
     private let map: MapCfg
     private let mode: GameModeType
+    private let difficulty: AiDifficulty
     private let gravityY: CGFloat
     private let p1Color: SKColor
+    private let p1Accent: SKColor
     private let p2Color: SKColor
+    private let p2Accent: SKColor
+    private let p1HeadStyle: String
+    private let p2HeadStyle: String
+    private let p1Weapon: WeaponCfg
+    private let p2Weapon: WeaponCfg
+    private let sportsUnarmed: Bool
     private let state: ArenaMatchState
     private let audio: AudioManager
     private let onFinish: (Bool, Int) -> Void
 
     private var didSetup = false
-    private var fighters: [SKNode] = []
+    private var fighters: [FighterEntity] = []
+    private var projectiles: [ProjectileEntity] = []
     private var ballNode: SKShapeNode?
     private var timerAcc: TimeInterval = 0
     private var lastTime: TimeInterval = 0
@@ -42,18 +95,34 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         size: CGSize,
         map: MapCfg,
         mode: GameModeType,
+        difficulty: AiDifficulty,
         gravityY: CGFloat,
         p1Hex: String,
+        p1AccentHex: String,
         p2Hex: String,
+        p2AccentHex: String,
+        p1HeadStyle: String,
+        p2HeadStyle: String,
+        p1Weapon: WeaponCfg,
+        p2Weapon: WeaponCfg,
+        sportsUnarmed: Bool,
         state: ArenaMatchState,
         audio: AudioManager,
         onFinish: @escaping (Bool, Int) -> Void
     ) {
         self.map = map
         self.mode = mode
+        self.difficulty = difficulty
         self.gravityY = gravityY
         self.p1Color = SKColor(Color(hex: p1Hex))
+        self.p1Accent = SKColor(Color(hex: p1AccentHex))
         self.p2Color = SKColor(Color(hex: p2Hex))
+        self.p2Accent = SKColor(Color(hex: p2AccentHex))
+        self.p1HeadStyle = p1HeadStyle
+        self.p2HeadStyle = p2HeadStyle
+        self.p1Weapon = p1Weapon
+        self.p2Weapon = p2Weapon
+        self.sportsUnarmed = sportsUnarmed
         self.state = state
         self.audio = audio
         self.onFinish = onFinish
@@ -95,19 +164,89 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         let scale: CGFloat = 28.0
         let cx = size.width * 0.5
         let cy = size.height * 0.42
+        let outline = SKColor(Color(hex: "#0A1526"))
 
         for p in map.platforms {
-            let node = SKShapeNode(rectOf: CGSize(width: p.width * scale, height: p.height * scale), cornerRadius: 4)
+            let w = p.width * scale
+            let h = p.height * scale
+            let node = SKShapeNode(rectOf: CGSize(width: w, height: h), cornerRadius: 4)
             node.position = CGPoint(x: cx + p.x * scale, y: cy + p.y * scale)
             node.fillColor = (p.oneWay ?? false)
                 ? SKColor(red: 0.28, green: 0.48, blue: 0.65, alpha: 1.0)
                 : SKColor(red: 0.22, green: 0.27, blue: 0.36, alpha: 1.0)
-            node.strokeColor = SKColor(Color(hex: "#0A1526"))
-            node.lineWidth = 2
-            node.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: p.width * scale, height: p.height * scale))
+            node.strokeColor = outline
+            node.lineWidth = 2.5
+
+            // Top-edge highlight matching Android MapRenderer
+            let topEdge = SKShapeNode(rectOf: CGSize(width: max(4, w - 4), height: 3))
+            topEdge.fillColor = SKColor(red: 0.55, green: 0.78, blue: 0.98, alpha: 0.75)
+            topEdge.strokeColor = .clear
+            topEdge.position = CGPoint(x: 0, y: h * 0.5 - 2)
+            node.addChild(topEdge)
+
+            node.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: w, height: h))
             node.physicsBody?.isDynamic = false
             node.physicsBody?.categoryBitMask = 1
             addChild(node)
+        }
+
+        for b in map.bouncePads ?? [] {
+            let pad = SKShapeNode(rectOf: CGSize(width: b.width * scale, height: 10), cornerRadius: 3)
+            pad.position = CGPoint(x: cx + b.x * scale, y: cy + b.y * scale)
+            pad.fillColor = SKColor(DesignTokens.Colors.tileGreen)
+            pad.strokeColor = outline
+            pad.lineWidth = 2
+            addChild(pad)
+        }
+
+        for h in map.hazards ?? [] {
+            let hz = SKShapeNode(rectOf: CGSize(width: h.width * scale, height: h.height * scale), cornerRadius: 2)
+            hz.position = CGPoint(x: cx + h.x * scale, y: cy + h.y * scale)
+            hz.fillColor = SKColor(DesignTokens.Colors.tileRed.opacity(0.78))
+            hz.strokeColor = outline
+            hz.lineWidth = 1.5
+            addChild(hz)
+        }
+
+        for p in map.portals ?? [] {
+            for (px, py, col) in [(p.ax, p.ay, SKColor.cyan), (p.bx, p.by, SKColor.magenta)] {
+                let ring = SKShapeNode(circleOfRadius: 16)
+                ring.position = CGPoint(x: cx + px * scale, y: cy + py * scale)
+                ring.fillColor = col.withAlphaComponent(0.35)
+                ring.strokeColor = col
+                ring.lineWidth = 3
+                addChild(ring)
+            }
+        }
+
+        if mode == .football {
+            buildFootballGoals(cx: cx, cy: cy)
+        } else if mode == .basketball {
+            buildBasketballHoops(cx: cx, cy: cy)
+        }
+    }
+
+    private func buildFootballGoals(cx: CGFloat, cy: CGFloat) {
+        for side in [-1.0, 1.0] {
+            let gx = cx + CGFloat(side) * (size.width * 0.42)
+            let goal = SKShapeNode(rectOf: CGSize(width: 22, height: 84), cornerRadius: 3)
+            goal.position = CGPoint(x: gx, y: cy - 12)
+            goal.fillColor = SKColor.white.withAlphaComponent(0.18)
+            goal.strokeColor = .white
+            goal.lineWidth = 3
+            addChild(goal)
+        }
+    }
+
+    private func buildBasketballHoops(cx: CGFloat, cy: CGFloat) {
+        for side in [-1.0, 1.0] {
+            let hx = cx + CGFloat(side) * (size.width * 0.39)
+            let rim = SKShapeNode(rectOf: CGSize(width: 34, height: 6), cornerRadius: 2)
+            rim.position = CGPoint(x: hx, y: cy + 56)
+            rim.fillColor = SKColor(DesignTokens.Colors.tileOrange)
+            rim.strokeColor = .white
+            rim.lineWidth = 2
+            addChild(rim)
         }
     }
 
@@ -121,50 +260,134 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         default: count = 2
         }
 
-        let colors: [SKColor] = [p1Color, p2Color, .green, .orange]
+        let colors: [SKColor] = [p1Color, p2Color, SKColor(DesignTokens.Colors.tileGreen), SKColor(DesignTokens.Colors.tileOrange)]
+        let accents: [SKColor] = [p1Accent, p2Accent, .white, .yellow]
+        let heads = [p1HeadStyle, p2HeadStyle, "NONE", "NONE"]
+        let wpns = [p1Weapon, p2Weapon, p1Weapon, p2Weapon]
+
         for i in 0..<count {
             let offsetX = CGFloat(i - (count - 1) / 2) * 140 - (count == 2 ? 60 : 0)
-            let node = createStickmanNode(color: colors[i % colors.count], category: UInt32(1 << (i + 1)))
-            node.position = CGPoint(x: cx + offsetX, y: cy)
-            addChild(node)
-            fighters.append(node)
+            let entity = createStickmanEntity(
+                index: i,
+                color: colors[i % colors.count],
+                accent: accents[i % accents.count],
+                headStyle: heads[i % heads.count],
+                weapon: wpns[i % wpns.count],
+                facingRight: i % 2 == 0,
+                category: UInt32(1 << (i + 1))
+            )
+            entity.root.position = CGPoint(x: cx + offsetX, y: cy)
+            addChild(entity.root)
+            fighters.append(entity)
         }
 
         if mode == .football || mode == .basketball {
             let radius: CGFloat = (mode == .football) ? 14 : 15
             let ball = SKShapeNode(circleOfRadius: radius)
-            ball.fillColor = (mode == .football) ? .white : .orange
-            ball.strokeColor = .black
-            ball.lineWidth = 2
+            ball.fillColor = (mode == .football) ? .white : SKColor(DesignTokens.Colors.tileOrange)
+            ball.strokeColor = SKColor(Color(hex: "#0A1526"))
+            ball.lineWidth = 2.5
             ball.position = CGPoint(x: cx, y: cy + 40)
             ball.physicsBody = SKPhysicsBody(circleOfRadius: radius)
             ball.physicsBody?.restitution = 0.72
             ball.physicsBody?.friction = 0.35
+            ball.physicsBody?.linearDamping = 0.4
             addChild(ball)
             ballNode = ball
         }
     }
 
-    private func createStickmanNode(color: SKColor, category: UInt32) -> SKNode {
+    private func createStickmanEntity(
+        index: Int,
+        color: SKColor,
+        accent: SKColor,
+        headStyle: String,
+        weapon: WeaponCfg,
+        facingRight: Bool,
+        category: UInt32
+    ) -> FighterEntity {
         let root = SKNode()
-        let torso = SKShapeNode(rectOf: CGSize(width: 12, height: 34), cornerRadius: 5)
+        let outline = SKColor(Color(hex: "#0A1526"))
+
+        // Articulated stickman parts: legs, torso, arms, head, hat, weapon, and floating HP bar
+        for legSide in [-1.0, 1.0] {
+            let leg = SKShapeNode(rectOf: CGSize(width: 7, height: 22), cornerRadius: 3.5)
+            leg.position = CGPoint(x: CGFloat(legSide) * 7, y: -20)
+            leg.zRotation = CGFloat(legSide) * -0.22
+            leg.fillColor = color
+            leg.strokeColor = outline
+            leg.lineWidth = 2
+            root.addChild(leg)
+        }
+
+        let torso = SKShapeNode(rectOf: CGSize(width: 11, height: 28), cornerRadius: 5)
         torso.fillColor = color
-        torso.strokeColor = SKColor(Color(hex: "#0A1526"))
+        torso.strokeColor = outline
         torso.lineWidth = 2.5
         root.addChild(torso)
 
+        let sash = SKShapeNode(rectOf: CGSize(width: 11, height: 6), cornerRadius: 2)
+        sash.fillColor = accent
+        sash.strokeColor = .clear
+        sash.position = CGPoint(x: 0, y: -4)
+        root.addChild(sash)
+
+        let arm = SKShapeNode(rectOf: CGSize(width: 18, height: 6), cornerRadius: 3)
+        arm.position = CGPoint(x: facingRight ? 10 : -10, y: 6)
+        arm.fillColor = color
+        arm.strokeColor = outline
+        arm.lineWidth = 2
+        root.addChild(arm)
+
         let head = SKShapeNode(circleOfRadius: 11)
-        head.position = CGPoint(x: 0, y: 26)
+        head.position = CGPoint(x: 0, y: 23)
         head.fillColor = color
-        head.strokeColor = SKColor(Color(hex: "#0A1526"))
+        head.strokeColor = outline
         head.lineWidth = 2.5
         root.addChild(head)
 
-        root.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: 24, height: 52))
+        if headStyle != "NONE" {
+            let hat = SKShapeNode(rectOf: CGSize(width: 18, height: headStyle == "CROWN" ? 10 : 12), cornerRadius: 2)
+            hat.position = CGPoint(x: 0, y: 36)
+            hat.fillColor = (headStyle == "CROWN" || headStyle == "HALO") ? SKColor(DesignTokens.Colors.tileYellow) : accent
+            hat.strokeColor = outline
+            hat.lineWidth = 2
+            root.addChild(hat)
+        }
+
+        let showWpn = !((mode == .football || mode == .basketball) && sportsUnarmed)
+        let wpnLen = CGFloat(min(36.0, max(16.0, weapon.range * 14.0)))
+        let wpnNode = SKShapeNode(rectOf: CGSize(width: wpnLen, height: 6), cornerRadius: 2)
+        wpnNode.fillColor = SKColor(Color(hex: weapon.color))
+        wpnNode.strokeColor = outline
+        wpnNode.lineWidth = 2
+        wpnNode.position = CGPoint(x: facingRight ? (16 + wpnLen * 0.4) : -(16 + wpnLen * 0.4), y: 8)
+        wpnNode.isHidden = !showWpn
+        root.addChild(wpnNode)
+
+        // Floating HP bar above head (green for P1, red for enemy)
+        let barW: CGFloat = 44
+        let barBg = SKShapeNode(rectOf: CGSize(width: barW + 4, height: 9), cornerRadius: 3)
+        barBg.position = CGPoint(x: 0, y: 48)
+        barBg.fillColor = outline
+        barBg.strokeColor = .clear
+        root.addChild(barBg)
+
+        let lagFill = SKShapeNode(rectOf: CGSize(width: barW, height: 5), cornerRadius: 2)
+        lagFill.fillColor = .white
+        lagFill.strokeColor = .clear
+        barBg.addChild(lagFill)
+
+        let hpFill = SKShapeNode(rectOf: CGSize(width: barW, height: 5), cornerRadius: 2)
+        hpFill.fillColor = (index == 0) ? SKColor(DesignTokens.Colors.tileGreen) : SKColor(DesignTokens.Colors.tileRed)
+        hpFill.strokeColor = .clear
+        barBg.addChild(hpFill)
+
+        root.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: 24, height: 58))
         root.physicsBody?.allowsRotation = false
         root.physicsBody?.categoryBitMask = category
         root.physicsBody?.collisionBitMask = 1
-        return root
+        return FighterEntity(index: index, root: root, weaponNode: wpnNode, hpFill: hpFill, lagFill: lagFill, weapon: weapon, facingRight: facingRight)
     }
 
     func triggerJump(player: Int) {
@@ -175,25 +398,69 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
 
     func triggerAttack(player: Int) {
         guard player < fighters.count else { return }
+        let attacker = fighters[player]
+        guard attacker.cooldownTimer <= 0 else { return }
+        attacker.cooldownTimer = max(0.18, attacker.weapon.cooldown)
+
         audio.playSfx("swing")
         audio.haptic(.medium)
-        let attacker = fighters[player]
-        let targetIdx = (player == 0) ? 1 : 0
-        guard targetIdx < fighters.count else { return }
-        let target = fighters[targetIdx]
-        let dist = hypot(attacker.position.x - target.position.x, attacker.position.y - target.position.y)
-        if dist < 95 {
-            audio.playSfx("hit_1")
-            let dir: CGFloat = (target.position.x >= attacker.position.x) ? 1 : -1
-            target.physicsBody?.applyImpulse(CGVector(dx: dir * 20, dy: 12))
-            DispatchQueue.main.async {
-                if player == 0 {
-                    self.state.p2Hp = max(0, self.state.p2Hp - 18)
-                    if self.state.p2Hp == 0 { self.finishMatch(p1Won: true) }
-                } else {
-                    self.state.p1Hp = max(0, self.state.p1Hp - 18)
-                    if self.state.p1Hp == 0 { self.finishMatch(p1Won: false) }
-                }
+
+        // Swing animation
+        let dir: CGFloat = attacker.facingRight ? 1 : -1
+        let swing = SKAction.sequence([
+            SKAction.rotate(byAngle: -dir * 1.1, duration: 0.07),
+            SKAction.rotate(byAngle: dir * 1.1, duration: 0.12)
+        ])
+        attacker.weaponNode.run(swing)
+
+        // Ranged / Thrown weapons spawn a projectile
+        let wType = attacker.weapon.type.uppercased()
+        if wType == "RANGED" || wType == "THROWN" || wType == "MAGIC" {
+            let proj = SKShapeNode(circleOfRadius: 6)
+            proj.fillColor = SKColor(Color(hex: attacker.weapon.color))
+            proj.strokeColor = SKColor(Color(hex: "#0A1526"))
+            proj.lineWidth = 2
+            proj.position = CGPoint(x: attacker.root.position.x + dir * 24, y: attacker.root.position.y + 8)
+            addChild(proj)
+            projectiles.append(ProjectileEntity(
+                node: proj,
+                ownerIdx: player,
+                damage: CGFloat(attacker.weapon.damage),
+                knockback: CGFloat(attacker.weapon.knockback),
+                vx: dir * 420,
+                vy: (wType == "THROWN") ? 130 : 0
+            ))
+            return
+        }
+
+        // Melee / area check against other fighters
+        let hitRange = CGFloat(max(78.0, attacker.weapon.range * 48.0))
+        for target in fighters where target.index != player {
+            let dist = hypot(attacker.root.position.x - target.root.position.x, attacker.root.position.y - target.root.position.y)
+            if dist <= hitRange {
+                applyHit(attackerIdx: player, target: target, damage: CGFloat(attacker.weapon.damage), knockback: CGFloat(attacker.weapon.knockback))
+            }
+        }
+    }
+
+    private func applyHit(attackerIdx: Int, target: FighterEntity, damage: CGFloat, knockback: CGFloat) {
+        audio.playSfx("hit_1")
+        let attackerX = fighters[attackerIdx].root.position.x
+        let dir: CGFloat = (target.root.position.x >= attackerX) ? 1 : -1
+        target.root.physicsBody?.applyImpulse(CGVector(dx: dir * max(12, knockback * 1.8), dy: 11))
+        target.hp = max(0, target.hp - damage)
+
+        let ratio = max(0, target.hp / target.maxHp)
+        target.hpFill.xScale = ratio
+        target.lagFill.run(SKAction.scaleX(to: ratio, duration: 0.35))
+
+        DispatchQueue.main.async {
+            if target.index == 0 {
+                self.state.p1Hp = target.hp
+                if target.hp == 0 { self.finishMatch(p1Won: false) }
+            } else if target.index == 1 {
+                self.state.p2Hp = target.hp
+                if target.hp == 0 { self.finishMatch(p1Won: true) }
             }
         }
     }
@@ -216,21 +483,65 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         let dt = (lastTime == 0) ? (1.0 / 60.0) : min(0.05, currentTime - lastTime)
         lastTime = currentTime
 
+        for f in fighters {
+            if f.cooldownTimer > 0 { f.cooldownTimer = max(0, f.cooldownTimer - dt) }
+            if f.portalCooldown > 0 { f.portalCooldown = max(0, f.portalCooldown - dt) }
+        }
+
         if !fighters.isEmpty {
-            fighters[0].physicsBody?.velocity.dx = p1MoveX * 220
+            fighters[0].root.physicsBody?.velocity.dx = p1MoveX * 220
+            if abs(p1MoveX) > 0.1 { fighters[0].facingRight = p1MoveX > 0 }
         }
         if fighters.count > 1 {
             if mode == .oneVsAi || mode == .survival {
-                let dx = fighters[0].position.x - fighters[1].position.x
-                let aiMove: CGFloat = abs(dx) > 48 ? (dx > 0 ? 0.65 : -0.65) : 0
-                fighters[1].physicsBody?.velocity.dx = aiMove * 185
+                let p1 = fighters[0]
+                let cpu = fighters[1]
+                let dx = p1.root.position.x - cpu.root.position.x
+                let speed: CGFloat = (difficulty == .hard) ? 215 : ((difficulty == .normal) ? 185 : 145)
+                let aiMove: CGFloat = abs(dx) > 52 ? (dx > 0 ? 1 : -1) : 0
+                cpu.root.physicsBody?.velocity.dx = aiMove * speed
+                cpu.facingRight = dx >= 0
+                if abs(dx) < 88 && cpu.cooldownTimer <= 0 && (difficulty != .easy || Int.random(in: 0..<18) == 0) {
+                    triggerAttack(player: 1)
+                }
             } else {
-                fighters[1].physicsBody?.velocity.dx = p2MoveX * 220
+                fighters[1].root.physicsBody?.velocity.dx = p2MoveX * 220
             }
         }
 
-        // Sports 90s timer
+        // Update projectiles
+        for idx in projectiles.indices.reversed() {
+            let p = projectiles[idx]
+            p.life -= dt
+            p.node.position.x += p.vx * CGFloat(dt)
+            p.node.position.y += p.vy * CGFloat(dt)
+            var hit = false
+            for target in fighters where target.index != p.ownerIdx {
+                if hypot(p.node.position.x - target.root.position.x, p.node.position.y - target.root.position.y) < 26 {
+                    applyHit(attackerIdx: p.ownerIdx, target: target, damage: p.damage, knockback: p.knockback)
+                    hit = true
+                    break
+                }
+            }
+            if hit || p.life <= 0 {
+                p.node.removeFromParent()
+                projectiles.remove(at: idx)
+            }
+        }
+
+        // Sports 90s timer & goal check
         if mode == .football || mode == .basketball {
+            if let ball = ballNode {
+                let cx = size.width * 0.5
+                if abs(ball.position.x - cx) > size.width * 0.41 {
+                    let p1Scored = ball.position.x > cx
+                    ball.position = CGPoint(x: cx, y: size.height * 0.58)
+                    ball.physicsBody?.velocity = .zero
+                    DispatchQueue.main.async {
+                        if p1Scored { self.state.p1Score += 1 } else { self.state.p2Score += 1 }
+                    }
+                }
+            }
             timerAcc += dt
             if timerAcc >= 1.0 {
                 timerAcc -= 1.0
@@ -244,4 +555,8 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
             }
         }
     }
+}
+
+private extension FighterEntity {
+    var physicsBody: SKPhysicsBody? { root.physicsBody }
 }

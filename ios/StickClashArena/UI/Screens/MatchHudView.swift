@@ -53,7 +53,6 @@ struct MatchHudView: View {
 
                     Spacer()
 
-                    // Touch controls (respects Left-Handed setting)
                     controlsRow
                         .padding(.horizontal, 22)
                         .padding(.bottom, 16)
@@ -69,25 +68,40 @@ struct MatchHudView: View {
             }
             .onAppear {
                 if scene == nil {
-                    let m = router.activeMap()
-                    let grav = CGFloat(router.config.balance?.physics.gravityY ?? -22.0)
-                    scene = ArenaScene(
-                        size: geo.size.width > 0 ? geo.size : CGSize(width: 844, height: 390),
-                        map: m,
-                        mode: router.mode,
-                        gravityY: grav,
-                        p1Hex: router.p1ColorHex,
-                        p2Hex: router.p2ColorHex,
-                        state: matchState,
-                        audio: router.audioManager,
-                        onFinish: { _, coins in
-                            router.saveManager.addCoins(coins)
-                            router.monetization.recordMatchCompleted()
-                        }
-                    )
+                    scene = buildScene(size: geo.size.width > 0 ? geo.size : CGSize(width: 844, height: 390))
                 }
             }
         }
+    }
+
+    private func buildScene(size: CGSize) -> ArenaScene {
+        let m = router.activeMap()
+        let grav = CGFloat(router.config.balance?.physics.gravityY ?? -22.0)
+        let fallbackWpn = WeaponCfg(id: "sword", name: "Sword", type: "MELEE", damage: 16, knockback: 8, cooldown: 0.35, range: 1.5, color: "#E8F2FF", unlockCost: 0)
+        let w1 = router.config.weapons.first(where: { $0.id == router.p1WeaponId }) ?? fallbackWpn
+        let w2 = router.config.weapons.first(where: { $0.id == router.p2WeaponId }) ?? fallbackWpn
+        return ArenaScene(
+            size: size,
+            map: m,
+            mode: router.mode,
+            difficulty: router.difficulty,
+            gravityY: grav,
+            p1Hex: router.p1ColorHex,
+            p1AccentHex: router.p1AccentHex,
+            p2Hex: router.p2ColorHex,
+            p2AccentHex: router.p2AccentHex,
+            p1HeadStyle: router.p1HeadStyle,
+            p2HeadStyle: router.p2HeadStyle,
+            p1Weapon: w1,
+            p2Weapon: w2,
+            sportsUnarmed: router.sportsUnarmedOnly,
+            state: matchState,
+            audio: router.audioManager,
+            onFinish: { _, coins in
+                router.saveManager.addCoins(coins)
+                router.monetization.recordMatchCompleted()
+            }
+        )
     }
 
     @ViewBuilder
@@ -147,32 +161,73 @@ struct MatchHudView: View {
     }
 
     private var resultOverlay: some View {
-        ZStack {
-            Color.black.opacity(0.60).ignoresSafeArea()
-            VStack(spacing: 16) {
-                OutlinedArcadeText(text: matchState.winnerText, size: 28)
-                OutlinedArcadeText(text: "+\(matchState.coinsEarned) coins", size: 20, color: DesignTokens.Colors.tileYellow)
-                HStack(spacing: 16) {
-                    Button("Play Again") {
-                        router.monetization.tryShowInterstitialBetweenMatches {
-                            scene = nil
-                            router.screen = .preMatch
-                            DispatchQueue.main.async { router.screen = .inGame }
-                        }
-                    }
-                    .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileGreen))
-                    .frame(width: 140, height: 46)
-                    .foregroundColor(.white)
+        let count = max(1, router.config.maps.count)
+        let curIdx = router.selectedMapIdx % count
+        let prevIdx = (curIdx - 1 + count) % count
+        let nextIdx = (curIdx + 1) % count
+        let prevName = router.config.maps.isEmpty ? "Prev" : router.config.maps[prevIdx].name
+        let nextName = router.config.maps.isEmpty ? "Next" : router.config.maps[nextIdx].name
 
-                    Button("Main Menu") {
-                        router.customEditorMap = nil
-                        router.screen = .mainMenu
+        return ZStack {
+            Color.black.opacity(0.62).ignoresSafeArea()
+            VStack(spacing: 14) {
+                OutlinedArcadeText(text: matchState.winnerText, size: 28)
+                OutlinedArcadeText(text: "+\(matchState.coinsEarned) coin", size: 20, color: DesignTokens.Colors.tileYellow)
+
+                // 3-card row: Previous / Play Again / Next (mirrors Android MatchHudView.kt)
+                HStack(spacing: 14) {
+                    resultMapCard(title: prevName, buttonTitle: "Play", isCenter: false) {
+                        router.randomMapSelected = false
+                        router.selectedMapIdx = prevIdx
+                        relaunchMatch()
                     }
-                    .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileBlue))
-                    .frame(width: 140, height: 46)
-                    .foregroundColor(.white)
+                    resultMapCard(title: "Play Again", buttonTitle: "Play", isCenter: true) {
+                        relaunchMatch()
+                    }
+                    resultMapCard(title: nextName, buttonTitle: "Play", isCenter: false) {
+                        router.randomMapSelected = false
+                        router.selectedMapIdx = nextIdx
+                        relaunchMatch()
+                    }
                 }
+
+                Button("Main Menu") {
+                    router.customEditorMap = nil
+                    router.screen = .mainMenu
+                }
+                .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileSlate))
+                .frame(width: 140, height: 38)
+                .foregroundColor(.white)
             }
+        }
+    }
+
+    private func resultMapCard(title: String, buttonTitle: String, isCenter: Bool, action: @escaping () -> Void) -> some View {
+        VStack(spacing: 8) {
+            OutlinedArcadeText(text: title, size: 13)
+                .lineLimit(1)
+            RoundedRectangle(cornerRadius: 8)
+                .fill(DesignTokens.Colors.cardBody)
+                .frame(width: isCenter ? 132 : 112, height: isCenter ? 72 : 58)
+            Button(buttonTitle, action: action)
+                .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileGreen))
+                .frame(width: isCenter ? 116 : 96, height: 36)
+                .foregroundColor(.white)
+                .font(.headline)
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(DesignTokens.Colors.topBar)
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(DesignTokens.Colors.navyOutline, lineWidth: 2.5))
+        )
+    }
+
+    private func relaunchMatch() {
+        router.monetization.tryShowInterstitialBetweenMatches {
+            scene = nil
+            router.screen = .preMatch
+            DispatchQueue.main.async { router.screen = .inGame }
         }
     }
 }
