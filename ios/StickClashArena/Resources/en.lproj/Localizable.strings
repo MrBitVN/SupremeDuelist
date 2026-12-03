@@ -1,0 +1,18 @@
+/* Mirrors android/res/values/strings.xml */
+"app_name" = "Stick Clash Arena";
+"shop" = "Shop";
+"daily_gifts" = "Daily Gifts";
+"battle_mode" = "Battle Mode";
+"map_editor" = "Map Editor";
+"mini_game" = "Mini-Game";
+"one_player" = "1 Player";
+"two_player" = "2 Player";
+"three_player" = "3 Player";
+"four_player" = "4 Player";
+"boss_fight" = "Boss Fight";
+"survival" = "Survival";
+"play_online_wifi" = "Play online on WiFi";
+"wifi_locked_notice" = "Reach Level 9 to unlock WiFi!";
+"no_weapons" = "No weapons";
+"with_weapons" = "With weapons";
+"go" = "GO!";

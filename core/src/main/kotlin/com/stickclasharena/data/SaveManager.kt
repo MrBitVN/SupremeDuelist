@@ -62,6 +62,8 @@ class SaveManager(
         private const val KEY_COINS = "coins"
         private const val KEY_LEVEL = "player_level"
         private const val KEY_UNLOCKED_CHARS = "unlocked_chars"
+        private const val KEY_UNLOCKED_WEAPONS = "unlocked_weapons"
+        private const val KEY_UNLOCKED_COSMETICS = "unlocked_cosmetics"
         private const val DEFAULT_UNLOCKED = "ember,volt"
         private const val KEY_LAST_P1_CHAR = "last_p1_char"
         private const val KEY_LAST_P2_CHAR = "last_p2_char"
@@ -79,6 +81,8 @@ class SaveManager(
         private const val KEY_COLOR_SAFE = "color_safe"
         private const val KEY_ADS_REMOVED = "ads_removed"
         private const val KEY_CUSTOM_MAP = "custom_map_json"
+        private const val KEY_BOSSES_CLEARED = "bosses_cleared"
+        private const val KEY_DAILY_GIFT_DAY = "daily_gift_last_day"
         private const val PREFIX_SURVIVAL_BEST = "survival_best_"
     }
 
@@ -123,6 +127,42 @@ class SaveManager(
         storage.flush()
         return true
     }
+
+    private fun getUnlockedSet(key: String): Set<String> {
+        val raw = storage.getString(key, "")
+        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+
+    private fun grantUnlock(key: String, id: String) {
+        val updated = getUnlockedSet(key).toMutableSet()
+        updated.add(id)
+        storage.putString(key, updated.joinToString(","))
+        storage.flush()
+    }
+
+    fun isWeaponUnlocked(id: String, unlockCost: Int): Boolean =
+        unlockCost <= 0 || getUnlockedSet(KEY_UNLOCKED_WEAPONS).contains(id)
+
+    fun unlockWeaponWithCoins(id: String, unlockCost: Int): Boolean {
+        if (isWeaponUnlocked(id, unlockCost)) return true
+        if (!spendCoins(unlockCost)) return false
+        grantUnlock(KEY_UNLOCKED_WEAPONS, id)
+        return true
+    }
+
+    fun unlockWeaponByAd(id: String) = grantUnlock(KEY_UNLOCKED_WEAPONS, id)
+
+    fun isCosmeticUnlocked(id: String, unlockCost: Int): Boolean =
+        unlockCost <= 0 || getUnlockedSet(KEY_UNLOCKED_COSMETICS).contains(id)
+
+    fun unlockCosmeticWithCoins(id: String, unlockCost: Int): Boolean {
+        if (isCosmeticUnlocked(id, unlockCost)) return true
+        if (!spendCoins(unlockCost)) return false
+        grantUnlock(KEY_UNLOCKED_COSMETICS, id)
+        return true
+    }
+
+    fun unlockCosmeticByAd(id: String) = grantUnlock(KEY_UNLOCKED_COSMETICS, id)
 
     fun getLastP1Char(): String = storage.getString(KEY_LAST_P1_CHAR, "ember")
     fun setLastP1Char(id: String) { storage.putString(KEY_LAST_P1_CHAR, id); storage.flush() }
@@ -188,5 +228,29 @@ class SaveManager(
             return true
         }
         return false
+    }
+
+    fun getBossesCleared(): Int = storage.getInt(KEY_BOSSES_CLEARED, 0)
+
+    fun recordBossCleared(count: Int = getBossesCleared() + 1) {
+        if (count > getBossesCleared()) {
+            storage.putInt(KEY_BOSSES_CLEARED, count)
+            storage.flush()
+        }
+    }
+
+    fun canClaimDailyGift(nowMs: Long = System.currentTimeMillis()): Boolean {
+        val today = (nowMs / 86_400_000L).toInt()
+        val lastDay = storage.getInt(KEY_DAILY_GIFT_DAY, -1)
+        return lastDay != today
+    }
+
+    fun claimDailyGift(rewardCoins: Int = 100, nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (!canClaimDailyGift(nowMs)) return false
+        val today = (nowMs / 86_400_000L).toInt()
+        storage.putInt(KEY_DAILY_GIFT_DAY, today)
+        storage.flush()
+        addCoins(rewardCoins)
+        return true
     }
 }

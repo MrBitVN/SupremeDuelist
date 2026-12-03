@@ -1,0 +1,32 @@
+{
+  "mood": "BOUNCE",
+  "skyTop": "#140E36",
+  "skyBottom": "#3E1E78",
+  "platformFill": "#262C58",
+  "platformTop": "#FF4EE8",
+  "platformOutline": "#0A1526",
+  "animatedElement": "ORBS",
+  "layers": [
+    {
+      "file": "far.png",
+      "parallax": 0.15,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    },
+    {
+      "file": "mid.png",
+      "parallax": 0.4,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    },
+    {
+      "file": "near.png",
+      "parallax": 0.72,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    }
+  ]
+}

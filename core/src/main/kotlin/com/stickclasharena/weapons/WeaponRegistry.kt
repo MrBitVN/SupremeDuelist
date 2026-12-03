@@ -6,23 +6,39 @@ import com.stickclasharena.data.WeaponsConfig
 class WeaponRegistry(config: WeaponsConfig) {
     val definitions: List<WeaponDefinition> = config.weapons
 
+    private val legacyAliases = mapOf(
+        "spear" to "lance",
+        "shield" to "energy_shield",
+        "hook" to "grapple",
+        "lightning_wand" to "thunderbolt",
+        "football_wpn" to "football",
+        "basketball_wpn" to "basketball"
+    )
+
     fun create(id: String): Weapon {
-        val def = definitions.firstOrNull { it.id == id } ?: definitions.first()
-        return when (def.id) {
-            "sword", "laptop", "nunchucks", "guitar", "boxing_gloves", "twin_edge", "scythe", "mace" -> SwordWeapon(def)
-            "hammer", "anchor", "battle_axe" -> HammerWeapon(def)
-            "spear", "rapier", "staff", "trident" -> SpearWeapon(def)
-            "bow", "kunai", "snowball", "boomerang", "shuriken" -> BowWeapon(def)
-            "shield", "energy_shield" -> ShieldWeapon(def)
-            "bomb", "football_wpn", "basketball_wpn", "gravity_orb" -> BombWeapon(def)
-            "hook", "magnet" -> HookWeapon(def)
-            "lightning_wand", "thunderbolt", "harp", "flamethrower" -> LightningWandWeapon(def)
-            else -> SwordWeapon(def)
+        val resolvedId = legacyAliases[id] ?: id
+        val def = definitions.firstOrNull { it.id == resolvedId } ?: definitions.first()
+        return when (def.behavior) {
+            "MELEE_SWING" -> MeleeSwingWeapon(def)
+            "THRUST" -> ThrustWeapon(def)
+            "HEAVY_SLAM" -> HeavySlamWeapon(def)
+            "CHAIN_FLAIL" -> ChainFlailWeapon(def)
+            "CONTINUOUS_SAW" -> ContinuousSawWeapon(def)
+            "CHARGED_SHOT" -> ChargedShotWeapon(def)
+            "RAPID_FIRE" -> RapidFireWeapon(def)
+            "RETURNING_PROJECTILE" -> ReturningProjectileWeapon(def)
+            "THROWN_PROJECTILE" -> ThrownProjectileWeapon(def)
+            "SHIELD_BLOCK" -> ShieldBlockWeapon(def)
+            "GRAPPLE" -> GrappleWeapon(def)
+            "AREA_PULSE" -> AreaPulseWeapon(def)
+            "FIELD_EFFECT" -> FieldEffectWeapon(def)
+            else -> MeleeSwingWeapon(def)
         }
     }
 
     fun nextId(currentId: String): String {
-        val idx = definitions.indexOfFirst { it.id == currentId }
+        val resolvedId = legacyAliases[currentId] ?: currentId
+        val idx = definitions.indexOfFirst { it.id == resolvedId }
         val nextIdx = if (idx < 0) 0 else (idx + 1) % definitions.size
         return definitions[nextIdx].id
     }

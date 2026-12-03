@@ -13,8 +13,11 @@ import com.stickclasharena.characters.StickmanRenderer
 import com.stickclasharena.core.GameModeType
 import com.stickclasharena.data.AiDifficulty
 import com.stickclasharena.data.CharacterDefinition
+import com.stickclasharena.data.ConfigLoader
+import com.stickclasharena.data.CosmeticsConfig
 import com.stickclasharena.data.MapDefinition
 import com.stickclasharena.data.SaveManager
+import com.stickclasharena.data.WeaponDefinition
 import kotlin.math.max
 import kotlin.math.min
 
@@ -26,6 +29,7 @@ enum class AppScreen {
     SETTINGS,
     MAP_EDITOR,
     WIFI_LOBBY,
+    DESIGN_GALLERY,
     IN_GAME
 }
 
@@ -55,7 +59,16 @@ class MenuOverlay(
     private val onJoinWifi: () -> Unit = {},
     private val onToggleSportsUnarmed: () -> Unit = {},
     var wifiStatusProvider: () -> String = { "Offline" },
-    var sportsUnarmedProvider: () -> Boolean = { true }
+    var sportsUnarmedProvider: () -> Boolean = { true },
+    private val onWatchRewardedCoins: () -> Unit = {},
+    private val weaponsList: List<WeaponDefinition> = ConfigLoader.loadWeapons().weapons,
+    private val cosmeticsConfig: CosmeticsConfig = ConfigLoader.loadCosmetics(),
+    private val onSelectWeapon: (playerIdx: Int, weaponId: String) -> Unit = { _, _ -> },
+    private val onWatchUnlockAd: (onUnlocked: () -> Unit) -> Unit = { it() },
+    private val mapsList: List<MapDefinition> = ConfigLoader.loadMaps().maps,
+    private val onSelectMap: (mapId: String) -> Unit = {},
+    private val onToggleSportsTwoPlayer: () -> Unit = {},
+    private val sportsTwoPlayerProvider: () -> Boolean = { false }
 ) : InputAdapter() {
 
     private val camera = OrthographicCamera()
@@ -77,6 +90,123 @@ class MenuOverlay(
     private var settingsNotice: String? = null
     private var resetConfirmPending = false
     private var privacyVisible = false
+    private var secretTapCount = 0
+    private var currentMode: GameModeType = GameModeType.ONE_VS_AI
+
+    val mainMenuView: MainMenuView = MainMenuView(
+        saveManager = saveManager,
+        onSelectMode = { mode ->
+            currentMode = mode
+            onSelectModeAndOpenPreMatch(mode)
+            screen = AppScreen.PRE_MATCH
+            matchSetupView.onEnter()
+        },
+        onOpenShop = { screen = AppScreen.SHOP },
+        onOpenSettings = {
+            settingsNotice = null
+            resetConfirmPending = false
+            privacyVisible = false
+            screen = AppScreen.SETTINGS
+        },
+        onWatchRewardedCoins = onWatchRewardedCoins,
+        onOpenDesignGallery = { screen = AppScreen.DESIGN_GALLERY },
+        onOpenMapEditor = { screen = AppScreen.MAP_EDITOR },
+        onOpenBattleMode = {
+            currentMode = GameModeType.ONE_VS_AI
+            onSelectModeAndOpenPreMatch(GameModeType.ONE_VS_AI)
+            screen = AppScreen.PRE_MATCH
+            matchSetupView.onEnter()
+        },
+        onOpenBossFight = {
+            currentMode = GameModeType.ONE_VS_AI
+            onSelectModeAndOpenPreMatch(GameModeType.ONE_VS_AI)
+            screen = AppScreen.PRE_MATCH
+            matchSetupView.onEnter()
+        }
+    )
+
+    val matchSetupView: MatchSetupView = MatchSetupView(
+        saveManager = saveManager,
+        onBackHome = {
+            screen = AppScreen.MAIN_MENU
+            mainMenuView.onEnter()
+        },
+        onOpenSettings = {
+            settingsNotice = null
+            resetConfirmPending = false
+            privacyVisible = false
+            screen = AppScreen.SETTINGS
+        },
+        onStartMatch = {
+            onStartMatch()
+            screen = AppScreen.IN_GAME
+        },
+        onCycleP1Char = onCycleP1Char,
+        onCycleP2Char = onCycleP2Char,
+        onCycleP1Weapon = onCycleP1Weapon,
+        onCycleP2Weapon = onCycleP2Weapon,
+        onCycleMap = onCycleMap,
+        onCycleDifficulty = onCycleDifficulty,
+        onToggleHandedness = {
+            saveManager.setLeftHanded(!saveManager.isLeftHanded())
+            onSettingsChanged()
+        },
+        onOpenPicker = { kind, playerIdx ->
+            val currentId = when (kind) {
+                PickerKind.WEAPON -> if (playerIdx == 0) saveManager.getLastP1Weapon() else saveManager.getLastP2Weapon()
+                PickerKind.MAP -> if (matchSetupView.randomMapSelected) "random" else saveManager.getLastMapId()
+                else -> "random"
+            }
+            pickerPanel.open(kind, playerIdx, currentId)
+        },
+        onToggleSportsUnarmed = onToggleSportsUnarmed,
+        sportsUnarmedProvider = sportsUnarmedProvider,
+        onCycleSportsKind = {
+            val next = if (currentMode == GameModeType.FOOTBALL) GameModeType.BASKETBALL else GameModeType.FOOTBALL
+            currentMode = next
+            onSelectModeAndOpenPreMatch(next)
+        },
+        onToggleSportsTwoPlayer = {
+            if (currentMode == GameModeType.FOOTBALL || currentMode == GameModeType.BASKETBALL) {
+                if (!sportsTwoPlayerProvider()) {
+                    // Cycle Easy -> Normal -> Hard -> 2P Player
+                    onCycleDifficulty()
+                    if (lastSportCycleCount++ >= 2) {
+                        lastSportCycleCount = 0
+                        onToggleSportsTwoPlayer()
+                    }
+                } else {
+                    onToggleSportsTwoPlayer()
+                }
+            }
+        },
+        sportsTwoPlayerProvider = sportsTwoPlayerProvider,
+        onOpenWifiLobby = { screen = AppScreen.WIFI_LOBBY }
+    )
+
+    private var lastSportCycleCount = 0
+
+    val pickerPanel: PickerPanelView = PickerPanelView(
+        saveManager = saveManager,
+        weapons = weaponsList,
+        cosmetics = cosmeticsConfig,
+        onEquipWeapon = { playerIdx, weaponId ->
+            onSelectWeapon(playerIdx, weaponId)
+            if (playerIdx == 0) matchSetupView.triggerP1Pop() else matchSetupView.triggerP2Pop()
+        },
+        onEquipColor = { playerIdx, slot, hex ->
+            matchSetupView.setPlayerColor(playerIdx, slot, hex)
+        },
+        onEquipHead = { playerIdx, style ->
+            matchSetupView.setPlayerHead(playerIdx, style)
+        },
+        onWatchUnlockAd = onWatchUnlockAd,
+        maps = mapsList,
+        onSelectMap = { mapId, isRandom ->
+            matchSetupView.randomMapSelected = isRandom
+            onSelectMap(mapId)
+        }
+    )
 
     // Main Menu buttons
     private val btn1v1 = Rectangle()
@@ -144,6 +274,9 @@ class MenuOverlay(
         val usableW = (width - safeL - safeR).coerceAtLeast(320f)
         val usableH = (height - safeT - safeB).coerceAtLeast(240f)
         uiScale = min(usableW / (760f * density), usableH / (380f * density)).coerceIn(0.65f, 1.35f) * density
+        mainMenuView.resize(width, height, safeL, safeR, safeT, safeB)
+        matchSetupView.resize(width, height, safeL, safeR, safeT, safeB)
+        pickerPanel.resize(width, height, safeL, safeR, safeT, safeB)
 
         // Main Menu layout (3x3 compact cartoon grid)
         val bw = 175f * uiScale
@@ -223,16 +356,32 @@ class MenuOverlay(
             splashTimer -= dt
             if (splashTimer <= 0f) {
                 screen = AppScreen.MAIN_MENU
+                mainMenuView.onEnter()
             }
+        }
+        if (screen == AppScreen.MAIN_MENU) {
+            mainMenuView.update(dt)
+        }
+        if (screen == AppScreen.PRE_MATCH) {
+            matchSetupView.update(dt)
+            pickerPanel.update(dt)
         }
     }
 
     fun handleBackKey(): Boolean {
         return when (screen) {
-            AppScreen.SPLASH -> { screen = AppScreen.MAIN_MENU; true }
-            AppScreen.PRE_MATCH, AppScreen.SHOP, AppScreen.MAP_EDITOR, AppScreen.WIFI_LOBBY -> { screen = AppScreen.MAIN_MENU; true }
+            AppScreen.SPLASH -> { screen = AppScreen.MAIN_MENU; mainMenuView.onEnter(); true }
+            AppScreen.PRE_MATCH -> {
+                if (pickerPanel.isOpen) pickerPanel.close() else { screen = AppScreen.MAIN_MENU; mainMenuView.onEnter() }
+                true
+            }
+            AppScreen.SHOP, AppScreen.MAP_EDITOR, AppScreen.WIFI_LOBBY, AppScreen.DESIGN_GALLERY -> {
+                screen = AppScreen.MAIN_MENU
+                mainMenuView.onEnter()
+                true
+            }
             AppScreen.SETTINGS -> {
-                if (privacyVisible) { privacyVisible = false; true } else { screen = AppScreen.MAIN_MENU; true }
+                if (privacyVisible) { privacyVisible = false; true } else { screen = AppScreen.MAIN_MENU; mainMenuView.onEnter(); true }
             }
             AppScreen.MAIN_MENU, AppScreen.IN_GAME -> false
         }
@@ -246,50 +395,23 @@ class MenuOverlay(
         when (screen) {
             AppScreen.SPLASH -> {
                 screen = AppScreen.MAIN_MENU
+                mainMenuView.onEnter()
                 return true
             }
-            AppScreen.MAIN_MENU -> {
-                if (btn1v1.contains(x, y)) { onSelectModeAndOpenPreMatch(GameModeType.ONE_VS_AI); screen = AppScreen.PRE_MATCH; return true }
-                if (btn2p.contains(x, y)) { onSelectModeAndOpenPreMatch(GameModeType.TWO_PLAYER_LOCAL); screen = AppScreen.PRE_MATCH; return true }
-                if (btn3p4p.contains(x, y)) { onSelectModeAndOpenPreMatch(GameModeType.FOUR_PLAYER_LOCAL); screen = AppScreen.PRE_MATCH; return true }
-                if (btnSurvival.contains(x, y)) { onSelectModeAndOpenPreMatch(GameModeType.SURVIVAL); screen = AppScreen.PRE_MATCH; return true }
-                if (btnSports.contains(x, y)) { onSelectModeAndOpenPreMatch(GameModeType.FOOTBALL); screen = AppScreen.PRE_MATCH; return true }
-                if (btnWifi.contains(x, y)) {
-                    if (saveManager.getPlayerLevel() >= 9) {
-                        screen = AppScreen.WIFI_LOBBY
-                    } else {
-                        settingsNotice = "WiFi Beta unlocks at Level 9 (Current: Lv.${saveManager.getPlayerLevel()})"
-                    }
-                    return true
-                }
-                if (btnEditor.contains(x, y)) { screen = AppScreen.MAP_EDITOR; return true }
-                if (btnShop.contains(x, y)) { screen = AppScreen.SHOP; return true }
-                if (btnSettings.contains(x, y)) { settingsNotice = null; resetConfirmPending = false; privacyVisible = false; screen = AppScreen.SETTINGS; return true }
-            }
+            AppScreen.MAIN_MENU -> return mainMenuView.touchDown(x, y)
             AppScreen.WIFI_LOBBY -> {
                 if (wifiBackBtn.contains(x, y)) { screen = AppScreen.MAIN_MENU; return true }
                 if (wifiHostBtn.contains(x, y)) { onHostWifi(); return true }
                 if (wifiJoinBtn.contains(x, y)) { onJoinWifi(); return true }
                 if (wifiStartBtn.contains(x, y)) { onSelectModeAndOpenPreMatch(GameModeType.TWO_PLAYER_LOCAL); onStartMatch(); screen = AppScreen.IN_GAME; return true }
             }
-            AppScreen.MAP_EDITOR -> return false
+            AppScreen.MAP_EDITOR, AppScreen.DESIGN_GALLERY -> return false
             AppScreen.PRE_MATCH -> {
-                if (preBackBtn.contains(x, y)) { screen = AppScreen.MAIN_MENU; return true }
-                if (preP1CharBtn.contains(x, y)) { onCycleP1Char(); return true }
-                if (preP2CharBtn.contains(x, y)) { onCycleP2Char(); return true }
-                if (preP1WpnBtn.contains(x, y)) { onCycleP1Weapon(); return true }
-                if (preP2WpnBtn.contains(x, y)) { onCycleP2Weapon(); return true }
-                if (preSwapBtn.contains(x, y)) { onSwapSides(); return true }
-                if (preDiffBtn.contains(x, y)) { onCycleDifficulty(); return true }
-                if (preSwapBtn.contains(x, y)) {
-                    onSwapSides()
-                    return true
-                }
-                if (preMapBtn.contains(x, y) || preMapPreviewRect.contains(x, y)) { onCycleMap(); return true }
-                if (preStartBtn.contains(x, y)) { onStartMatch(); screen = AppScreen.IN_GAME; return true }
+                if (pickerPanel.isOpen) return pickerPanel.touchDown(x, y)
+                return matchSetupView.touchDown(x, y)
             }
             AppScreen.SHOP -> {
-                if (shopBackBtn.contains(x, y)) { screen = AppScreen.MAIN_MENU; return true }
+                if (shopBackBtn.contains(x, y)) { screen = AppScreen.MAIN_MENU; mainMenuView.onEnter(); return true }
                 if (shopPrevBtn.contains(x, y)) { onShopPrevChar(); return true }
                 if (shopNextBtn.contains(x, y)) { onShopNextChar(); return true }
                 if (shopActionBtn.contains(x, y)) { onShopUnlockOrEquip(); return true }
@@ -300,7 +422,7 @@ class MenuOverlay(
             }
             AppScreen.SETTINGS -> {
                 if (privacyVisible) { privacyVisible = false; return true }
-                if (setBackBtn.contains(x, y)) { screen = AppScreen.MAIN_MENU; return true }
+                if (setBackBtn.contains(x, y)) { screen = AppScreen.MAIN_MENU; mainMenuView.onEnter(); return true }
                 if (setSoundBtn.contains(x, y)) { saveManager.setSfxEnabled(!saveManager.isSfxEnabled()); onSettingsChanged(); return true }
                 if (setMusicBtn.contains(x, y)) { saveManager.setMusicEnabled(!saveManager.isMusicEnabled()); onSettingsChanged(); return true }
                 if (setVibBtn.contains(x, y)) { saveManager.setVibrationEnabled(!saveManager.isVibrationEnabled()); onSettingsChanged(); return true }
@@ -346,6 +468,27 @@ class MenuOverlay(
         return true
     }
 
+    override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
+        if (screen == AppScreen.PRE_MATCH && pickerPanel.isOpen) {
+            camera.unproject(touchPoint.set(screenX.toFloat(), screenY.toFloat(), 0f))
+            return pickerPanel.touchDragged(touchPoint.x, touchPoint.y)
+        }
+        return false
+    }
+
+    override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+        if (screen == AppScreen.MAIN_MENU) {
+            camera.unproject(touchPoint.set(screenX.toFloat(), screenY.toFloat(), 0f))
+            return mainMenuView.touchUp(touchPoint.x, touchPoint.y)
+        }
+        if (screen == AppScreen.PRE_MATCH) {
+            camera.unproject(touchPoint.set(screenX.toFloat(), screenY.toFloat(), 0f))
+            if (pickerPanel.isOpen) return pickerPanel.touchUp(touchPoint.x, touchPoint.y)
+            return matchSetupView.touchUp(touchPoint.x, touchPoint.y, currentMode)
+        }
+        return false
+    }
+
     fun render(
         sr: ShapeRenderer,
         stickmanRenderer: StickmanRenderer,
@@ -360,6 +503,17 @@ class MenuOverlay(
         shopUnlocked: Boolean,
         shopEquipped: Boolean
     ) {
+        currentMode = mode
+        if (screen == AppScreen.MAIN_MENU) {
+            mainMenuView.render(sr, camera)
+            return
+        }
+        if (screen == AppScreen.PRE_MATCH) {
+            matchSetupView.render(sr, camera, mode, p1Char, p2Char, p1WpnName, p2WpnName, map, difficulty)
+            pickerPanel.render(sr, camera)
+            return
+        }
+
         val w = camera.viewportWidth
         val h = camera.viewportHeight
         val cx = safeL + (w - safeL - safeR) * 0.5f
@@ -388,7 +542,7 @@ class MenuOverlay(
                 UiPrimitives.drawCartoonButton(sr, wifiJoinBtn, Color(0.84f, 0.48f, 0.22f, 1f))
                 UiPrimitives.drawCartoonButton(sr, wifiStartBtn, Color(0.20f, 0.72f, 0.42f, 1f))
             }
-            AppScreen.MAP_EDITOR -> Unit
+            AppScreen.MAP_EDITOR, AppScreen.DESIGN_GALLERY -> Unit
             AppScreen.PRE_MATCH -> {
                 UiPrimitives.drawCartoonButton(sr, preBackBtn, Color(0.30f, 0.36f, 0.46f, 1f))
                 UiPrimitives.drawCartoonButton(sr, preP1CharBtn, Color(p1Char.bodyColor.r * 0.65f, p1Char.bodyColor.g * 0.65f, p1Char.bodyColor.b * 0.65f, 1f))
@@ -477,7 +631,7 @@ class MenuOverlay(
                 font.color = Color(0.75f, 0.92f, 1f, 1f)
                 font.draw(batch, "Status: ${wifiStatusProvider()}", cx - 120f * uiScale, safeB + 115f * uiScale)
             }
-            AppScreen.MAP_EDITOR -> Unit
+            AppScreen.MAP_EDITOR, AppScreen.DESIGN_GALLERY -> Unit
             AppScreen.PRE_MATCH -> {
                 titleFont.color = Color.WHITE
                 titleFont.draw(batch, mode.label().removePrefix("Mode: "), cx - 70f * uiScale, h - safeT - 16f * uiScale)
@@ -558,6 +712,9 @@ class MenuOverlay(
     }
 
     fun dispose() {
+        mainMenuView.dispose()
+        matchSetupView.dispose()
+        pickerPanel.dispose()
         batch.dispose()
         font.dispose()
         titleFont.dispose()

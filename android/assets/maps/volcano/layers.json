@@ -1,0 +1,32 @@
+{
+  "mood": "HAZARD",
+  "skyTop": "#4A1214",
+  "skyBottom": "#C84018",
+  "platformFill": "#3A282E",
+  "platformTop": "#FF9E48",
+  "platformOutline": "#0A1526",
+  "animatedElement": "EMBERS",
+  "layers": [
+    {
+      "file": "far.png",
+      "parallax": 0.15,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    },
+    {
+      "file": "mid.png",
+      "parallax": 0.4,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    },
+    {
+      "file": "near.png",
+      "parallax": 0.72,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    }
+  ]
+}

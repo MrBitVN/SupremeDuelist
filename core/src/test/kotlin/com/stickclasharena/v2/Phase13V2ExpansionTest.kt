@@ -41,12 +41,12 @@ class Phase13V2ExpansionTest {
     }
 
     @Test
-    fun expandedWeaponsAndMapsLoadAllThirtyTwoWeaponsAndTwentyOneMaps() {
+    fun expandedWeaponsAndMapsLoadAllThirtyTwoWeaponsAndTwentyFourMaps() {
         val weapons = ConfigLoader.parseWeapons(loadAsset("config/weapons.json"))
         val maps = ConfigLoader.parseMaps(loadAsset("config/maps.json"))
 
         assertEquals(32, weapons.weapons.size)
-        assertEquals(21, maps.maps.size)
+        assertEquals(24, maps.maps.size)
 
         val reg = WeaponRegistry(weapons)
         for (w in weapons.weapons) {
@@ -60,9 +60,9 @@ class Phase13V2ExpansionTest {
         val maps = ConfigLoader.parseMaps(loadAsset("config/maps.json"))
         val weapons = WeaponRegistry(ConfigLoader.parseWeapons(loadAsset("config/weapons.json")))
 
-        // Portal & Directional Block test on cyber_grid
+        // Portal & Directional Block test on space_station
         val world = PhysicsWorld(balance.physics)
-        val cyber = maps.maps.first { it.id == "cyber_grid" }
+        val cyber = maps.maps.first { it.id == "space_station" }
         val built = MapBuilder.build(world.world, cyber, balance.ragdoll)
         assertTrue(built.portals.isNotEmpty())
         assertTrue(built.directionalBlocks.isNotEmpty())

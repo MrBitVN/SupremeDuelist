@@ -32,11 +32,15 @@ object MapBuilder {
         val bouncePads: List<BouncePadEntity>,
         val hazards: List<HazardEntity>,
         val portals: List<PortalPairEntity> = emptyList(),
-        val directionalBlocks: List<DirectionalBlockEntity> = emptyList()
+        val directionalBlocks: List<DirectionalBlockEntity> = emptyList(),
+        val breakablePlatforms: List<BreakablePlatformEntity> = emptyList(),
+        val rotatingBlades: List<RotatingBladeEntity> = emptyList(),
+        val conveyors: List<ConveyorPlatformEntity> = emptyList()
     ) {
         fun destroy(world: World) {
             staticBodies.forEach { world.destroyBody(it) }
             movingDocks.forEach { world.destroyBody(it.body) }
+            breakablePlatforms.forEach { world.destroyBody(it.body) }
         }
     }
 
@@ -88,6 +92,26 @@ object MapBuilder {
         val hazards = map.hazards.map { HazardEntity(it) }
         val portals = map.portals.map { PortalPairEntity(it) }
         val dirBlocks = map.directionalBlocks.map { DirectionalBlockEntity(it) }
+        val breakables = map.breakablePlatforms.map { bc ->
+            val bodyDef = BodyDef().apply {
+                type = BodyDef.BodyType.StaticBody
+                position.set(bc.x, bc.y)
+            }
+            val body = world.createBody(bodyDef)
+            val shape = PolygonShape().apply { setAsBox(bc.width * 0.5f, bc.height * 0.5f) }
+            val fixtureDef = FixtureDef().apply {
+                this.shape = shape
+                friction = 0.6f
+                restitution = 0.05f
+                filter.categoryBits = ragdollConfig.terrainCategoryBits
+            }
+            val f = body.createFixture(fixtureDef)
+            f.userData = PlatformTag(false, bc.y + bc.height * 0.5f)
+            shape.dispose()
+            BreakablePlatformEntity(bc, body)
+        }
+        val blades = map.rotatingBlades.map { RotatingBladeEntity(it) }
+        val conveyors = map.platforms.filter { kotlin.math.abs(it.conveyorSpeed) >= 0.01f }.map { ConveyorPlatformEntity(it) }
 
         val b = map.bounds
         val wallHeight = b.maxY - b.minY
@@ -101,7 +125,7 @@ object MapBuilder {
             createWall(world, b.maxX + halfWall, wallCenterY, b.wallThickness, wallHeight, ragdollConfig.wallCategoryBits)
         )
 
-        return BuiltMap(map, staticBodies, docks, pads, hazards, portals, dirBlocks)
+        return BuiltMap(map, staticBodies, docks, pads, hazards, portals, dirBlocks, breakables, blades, conveyors)
     }
 
     private fun createWall(

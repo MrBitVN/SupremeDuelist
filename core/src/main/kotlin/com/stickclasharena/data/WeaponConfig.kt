@@ -19,7 +19,9 @@ data class WeaponDefinition(
     val hitStopSeconds: Float,
     val trailDuration: Float,
     val colorHex: String,
-    val special: Map<String, Float>
+    val special: Map<String, Float>,
+    val unlockCost: Int = 0,
+    val behavior: String = "MELEE_SWING"
 ) {
     fun specialFloat(key: String, defaultValue: Float = 0f): Float = special[key] ?: defaultValue
 }

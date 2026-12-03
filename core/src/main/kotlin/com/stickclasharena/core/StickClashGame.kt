@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
+import com.badlogic.gdx.graphics.profiling.GLProfiler
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.physics.box2d.Box2DDebugRenderer
 import com.badlogic.gdx.utils.ScreenUtils
@@ -58,6 +59,7 @@ import com.stickclasharena.ui.AppScreen
 import com.stickclasharena.ui.MapEditorOverlay
 import com.stickclasharena.ui.MenuOverlay
 import com.stickclasharena.ui.TouchControlsOverlay
+import com.stickclasharena.ui.design.DesignGalleryScreen
 import com.stickclasharena.weapons.WeaponContext
 import com.stickclasharena.weapons.WeaponRegistry
 import com.stickclasharena.weapons.WeaponRenderer
@@ -112,10 +114,14 @@ class StickClashGame(
     private lateinit var viewport: FitViewport
     private lateinit var cameraController: ArenaCameraController
     private lateinit var shapeRenderer: ShapeRenderer
+    private lateinit var worldBatch: com.badlogic.gdx.graphics.g2d.SpriteBatch
+    private lateinit var mapAssets: com.stickclasharena.maps.MapAssetManager
     private lateinit var debugRenderer: Box2DDebugRenderer
     private lateinit var stickmanRenderer: StickmanRenderer
+    private lateinit var glProfiler: GLProfiler
     private lateinit var menuOverlay: MenuOverlay
     private lateinit var mapEditorOverlay: MapEditorOverlay
+    private lateinit var designGallery: DesignGalleryScreen
     private lateinit var touchOverlay: TouchControlsOverlay
 
     private lateinit var matchState: MatchStateMachine
@@ -142,6 +148,7 @@ class StickClashGame(
     private var customMapDef: MapDefinition? = null
 
     private var gameMode = GameModeType.ONE_VS_AI
+    private var sportsTwoPlayer = false
     private var currentDifficulty = AiDifficulty.NORMAL
     private var currentMapId = "arena_classic"
     private var p1WeaponId = "sword"
@@ -186,8 +193,12 @@ class StickClashGame(
         cameraController = ArenaCameraController(camera, viewport)
 
         shapeRenderer = ShapeRenderer()
+        worldBatch = com.badlogic.gdx.graphics.g2d.SpriteBatch()
+        mapAssets = com.stickclasharena.maps.MapAssetManager()
         debugRenderer = Box2DDebugRenderer(true, true, false, true, false, true)
         stickmanRenderer = StickmanRenderer()
+        glProfiler = GLProfiler(Gdx.graphics).apply { enable() }
+        designGallery = DesignGalleryScreen(kotlin.math.max(1f, Gdx.graphics.density))
 
         matchState = MatchStateMachine(balance.combat)
         survivalMode = SurvivalMode(balance, aiConfig, weaponRegistry, saveManager)
@@ -268,7 +279,41 @@ class StickClashGame(
             onJoinWifi = { wifiLan.joinRoom("127.0.0.1") },
             onToggleSportsUnarmed = { sportsMode.unarmedOnly = !sportsMode.unarmedOnly },
             wifiStatusProvider = { wifiLan.statusText },
-            sportsUnarmedProvider = { sportsMode.unarmedOnly }
+            sportsUnarmedProvider = { sportsMode.unarmedOnly },
+            onWatchRewardedCoins = {
+                monetization.showRewardedAd(
+                    onRewardEarned = { saveManager.addCoins(50) },
+                    onClosed = {}
+                )
+            },
+            onSelectWeapon = { playerIdx, weaponId ->
+                if (playerIdx == 0) {
+                    p1WeaponId = weaponId
+                    saveManager.setLastP1Weapon(weaponId)
+                    p1.weapon = weaponRegistry.create(weaponId)
+                } else {
+                    p2WeaponId = weaponId
+                    saveManager.setLastP2Weapon(weaponId)
+                    p2.weapon = weaponRegistry.create(weaponId)
+                }
+            },
+            onWatchUnlockAd = { onUnlocked ->
+                monetization.showRewardedAd(
+                    onRewardEarned = { onUnlocked() },
+                    onClosed = {}
+                )
+            },
+            mapsList = mapRegistry.maps,
+            onSelectMap = { mapId ->
+                currentMapId = mapId
+                saveManager.setLastMapId(mapId)
+                loadMap(mapId)
+            },
+            onToggleSportsTwoPlayer = {
+                sportsTwoPlayer = !sportsTwoPlayer
+                syncModeFlags()
+            },
+            sportsTwoPlayerProvider = { sportsTwoPlayer }
         )
 
         mapEditorOverlay = MapEditorOverlay(
@@ -339,6 +384,15 @@ class StickClashGame(
                 monetization.showRewardedAd(onRewardEarned = {
                     survivalMode.revivePlayer(p1, builtMap)
                 })
+            },
+            onSelectMapAndPlay = { offset ->
+                val maps = mapRegistry.maps
+                val curIdx = maps.indexOfFirst { it.id == currentMapId }.coerceAtLeast(0)
+                val targetIdx = (curIdx + offset + maps.size) % maps.size
+                currentMapId = maps[targetIdx].id
+                saveManager.setLastMapId(currentMapId)
+                loadMap(currentMapId)
+                monetization.tryShowInterstitialBetweenMatches(totalElapsedSeconds) { restartFullMatch() }
             }
         )
         syncModeFlags()
@@ -346,6 +400,21 @@ class StickClashGame(
 
         val backHandler = object : InputAdapter() {
             override fun keyDown(keycode: Int): Boolean {
+                if (keycode == Input.Keys.G) {
+                    menuOverlay.screen = if (menuOverlay.screen == AppScreen.DESIGN_GALLERY) AppScreen.MAIN_MENU else AppScreen.DESIGN_GALLERY
+                    return true
+                }
+                if (keycode == Input.Keys.W && menuOverlay.screen == AppScreen.IN_GAME) {
+                    p1WeaponId = weaponRegistry.nextId(p1WeaponId)
+                    p1.weapon = weaponRegistry.create(p1WeaponId)
+                    return true
+                }
+                if (keycode == Input.Keys.T && menuOverlay.screen == AppScreen.IN_GAME) {
+                    p2.hurtbox.maxHp = 10000f
+                    p2.hurtbox.hp = 10000f
+                    p2.hurtbox.lagHp = 10000f
+                    return true
+                }
                 if (keycode != Input.Keys.BACK && keycode != Input.Keys.ESCAPE) return false
                 if (menuOverlay.screen == AppScreen.IN_GAME) {
                     if (gameMode == GameModeType.SURVIVAL) {
@@ -366,6 +435,10 @@ class StickClashGame(
                 return when (menuOverlay.screen) {
                     AppScreen.IN_GAME -> touchOverlay.touchDown(screenX, screenY, pointer, button)
                     AppScreen.MAP_EDITOR -> mapEditorOverlay.touchDown(screenX, screenY, pointer, button)
+                    AppScreen.DESIGN_GALLERY -> {
+                        menuOverlay.screen = AppScreen.MAIN_MENU
+                        true
+                    }
                     else -> menuOverlay.touchDown(screenX, screenY, pointer, button)
                 }
             }
@@ -373,13 +446,17 @@ class StickClashGame(
             override fun touchDragged(screenX: Int, screenY: Int, pointer: Int): Boolean {
                 return if (menuOverlay.screen == AppScreen.IN_GAME) {
                     touchOverlay.touchDragged(screenX, screenY, pointer)
-                } else false
+                } else {
+                    menuOverlay.touchDragged(screenX, screenY, pointer)
+                }
             }
 
             override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
                 return if (menuOverlay.screen == AppScreen.IN_GAME) {
                     touchOverlay.touchUp(screenX, screenY, pointer, button)
-                } else false
+                } else {
+                    menuOverlay.touchUp(screenX, screenY, pointer, button)
+                }
             }
         }
 
@@ -397,6 +474,7 @@ class StickClashGame(
                     val attacker = allFighters.firstOrNull { it.fighterId == event.attackerId }
                     val target = allFighters.firstOrNull { it.fighterId == event.targetId }
                     if (attacker != null && target != null) {
+                        target.triggerImpactFlash()
                         val ctx = if (attacker.fighterId == 1) p1WeaponCtx else if (attacker.fighterId == 2) p2WeaponCtx else survivalMode.activeEnemies.firstOrNull { it.fighter.fighterId == attacker.fighterId }?.weaponCtx
                         if (ctx != null) attacker.weapon.onHit(ctx, target.hurtbox, event)
                         target.character?.let { ch ->
@@ -469,11 +547,11 @@ class StickClashGame(
     }
 
     private fun syncModeFlags() {
+        val isSports = gameMode == GameModeType.FOOTBALL || gameMode == GameModeType.BASKETBALL
         touchOverlay.twoPlayerMode = (gameMode == GameModeType.TWO_PLAYER_LOCAL ||
             gameMode == GameModeType.THREE_PLAYER_LOCAL ||
             gameMode == GameModeType.FOUR_PLAYER_LOCAL ||
-            gameMode == GameModeType.FOOTBALL ||
-            gameMode == GameModeType.BASKETBALL)
+            (isSports && sportsTwoPlayer))
         touchOverlay.survivalModeEnabled = (gameMode == GameModeType.SURVIVAL)
         touchOverlay.modeLabelText = gameMode.label()
         matchState.p2DisplayName = if (touchOverlay.twoPlayerMode) "P2" else "AI"
@@ -485,7 +563,11 @@ class StickClashGame(
         if (::builtMap.isInitialized) {
             builtMap.destroy(physicsWorld.world)
         }
-        currentMap = mapRegistry.get(mapId)
+        currentMap = if (gameMode == GameModeType.FOOTBALL || gameMode == GameModeType.BASKETBALL) {
+            sportsMode.currentArena()
+        } else {
+            mapRegistry.get(mapId)
+        }
         builtMap = MapBuilder.build(physicsWorld.world, currentMap, balance.ragdoll)
         oobDetector = OutOfBoundsDetector(currentMap.bounds)
         cameraController.snapToMap(currentMap)
@@ -569,11 +651,21 @@ class StickClashGame(
         touchOverlay.resize(width, height)
         menuOverlay.resize(width, height)
         mapEditorOverlay.resize(width, height)
+        designGallery.resize(width, height)
     }
 
     override fun render() {
         val delta = Gdx.graphics.deltaTime
         totalElapsedSeconds += delta
+
+        if (menuOverlay.screen == AppScreen.DESIGN_GALLERY) {
+            designGallery.update(delta)
+            ScreenUtils.clear(0.04f, 0.08f, 0.16f, 1f)
+            Gdx.gl.glEnable(GL20.GL_BLEND)
+            Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
+            designGallery.render(shapeRenderer)
+            return
+        }
 
         if (menuOverlay.screen == AppScreen.MAP_EDITOR) {
             ScreenUtils.clear(0.06f, 0.08f, 0.12f, 1f)
@@ -614,6 +706,14 @@ class StickClashGame(
     }
 
     private fun spawnMovementTrailIfFast(f: FighterController) {
+        if (f.justLanded) {
+            f.justLanded = false
+            effectManager.addDust(f.rig.torso.position.x, f.rig.torso.position.y - 0.9f, 0f)
+        }
+        if (f.justDashed) {
+            f.justDashed = false
+            effectManager.addDust(f.rig.torso.position.x, f.rig.torso.position.y - 0.5f, f.facingDir)
+        }
         val ch = f.character ?: return
         val vel = f.rig.torso.linearVelocity
         if (kotlin.math.hypot(vel.x, vel.y) > balance.movement.moveSpeed * 1.15f) {
@@ -653,6 +753,9 @@ class StickClashGame(
                     builtMap.portals.forEach { it.update(fixedDt, allFighters) }
                     builtMap.directionalBlocks.forEach { it.update(allFighters) }
                     builtMap.hazards.forEach { it.update(fixedDt, allFighters, balance.combat, eventBus) }
+                    builtMap.breakablePlatforms.forEach { it.update(fixedDt, allFighters) }
+                    builtMap.rotatingBlades.forEach { it.update(fixedDt, allFighters, balance.combat, eventBus) }
+                    builtMap.conveyors.forEach { it.update(allFighters) }
 
                     val g1 = standUpController.update(physicsWorld.world, p1.rig)
                     p1.updateFixed(fixedDt, g1, p1WeaponCtx)
@@ -675,10 +778,10 @@ class StickClashGame(
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
 
         val c1 = characterRegistry.get(p1CharId)
+        MapRenderer.renderBackground(shapeRenderer, worldBatch, mapAssets, camera, currentMap, totalElapsedSeconds.toFloat())
         shapeRenderer.projectionMatrix = camera.combined
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled)
-        MapRenderer.renderBackground(shapeRenderer, currentMap)
-        MapRenderer.renderMapEntities(shapeRenderer, builtMap)
+        MapRenderer.renderMapEntities(shapeRenderer, worldBatch, mapAssets, builtMap)
         stickmanRenderer.renderRagdoll(shapeRenderer, p1.rig, balance.ragdoll.dimensions, c1.bodyColor, c1, p1.facingDir)
         WeaponRenderer.render(shapeRenderer, p1)
         for (e in survivalMode.activeEnemies) {
@@ -702,13 +805,25 @@ class StickClashGame(
             onReadyForNextRound = ::respawnFighters
         )
 
+        var sportsIn1 = FighterInputState()
+        var sportsIn2 = FighterInputState()
+        val isSports = gameMode == GameModeType.FOOTBALL || gameMode == GameModeType.BASKETBALL
         if (matchState.canFightersAct) {
-            p1.captureFrameInput(p1Input.poll())
-            if (gameMode == GameModeType.TWO_PLAYER_LOCAL) {
-                p2.captureFrameInput(p2HumanInput.poll())
+            sportsIn1 = p1Input.poll()
+            sportsIn2 = if (isSports) {
+                if (sportsTwoPlayer) p2HumanInput.poll() else sportsMode.pollCpuInput(p2, currentDifficulty, p1)
+            } else if (gameMode == GameModeType.TWO_PLAYER_LOCAL) {
+                p2HumanInput.poll()
             } else {
                 aiController.update(delta)
-                p2.captureFrameInput(aiController.poll())
+                aiController.poll()
+            }
+            if (isSports && sportsMode.unarmedOnly) {
+                p1.captureFrameInput(sportsIn1.copy(attackPressed = false, attackHeld = false))
+                p2.captureFrameInput(sportsIn2.copy(attackPressed = false, attackHeld = false))
+            } else {
+                p1.captureFrameInput(sportsIn1)
+                p2.captureFrameInput(sportsIn2)
             }
         } else {
             p1.captureFrameInput(DummyInputSource.poll())
@@ -725,13 +840,19 @@ class StickClashGame(
 
         if (!frozen && (matchState.isSimulationActive || matchState.phase == MatchPhase.INTRO)) {
             val hurtboxes = fighters.map { it.hurtbox }
-            physicsWorld.step(delta) { fixedDt ->
+            physicsWorld.step(
+                delta,
+                beforeStep = { fighters.forEach { it.rig.capturePrevTransforms() } }
+            ) { fixedDt ->
                 builtMap.movingDocks.forEach { it.update(fixedDt) }
                 builtMap.bouncePads.forEach { it.update(fixedDt, fighters) }
                 builtMap.portals.forEach { it.update(fixedDt, fighters) }
                 builtMap.directionalBlocks.forEach { it.update(fighters) }
                 if (matchState.canFightersAct) {
                     builtMap.hazards.forEach { it.update(fixedDt, fighters, balance.combat, eventBus) }
+                    builtMap.breakablePlatforms.forEach { it.update(fixedDt, fighters) }
+                    builtMap.rotatingBlades.forEach { it.update(fixedDt, fighters, balance.combat, eventBus) }
+                    builtMap.conveyors.forEach { it.update(fighters) }
                 }
 
                 val g1 = standUpController.update(physicsWorld.world, p1.rig)
@@ -746,8 +867,11 @@ class StickClashGame(
                 if (matchState.canFightersAct) {
                     projectileManager.update(physicsWorld.world, fixedDt, fighters, activeHitboxes)
                     combatResolver.resolve(activeHitboxes, hurtboxes, fixedDt)
-                    if (gameMode == GameModeType.FOOTBALL || gameMode == GameModeType.BASKETBALL) {
-                        sportsMode.update(fixedDt, currentMap.bounds.oobY)
+                    if (isSports) {
+                        sportsMode.update(fixedDt, currentMap.bounds, listOf(p1, p2), listOf(sportsIn1, sportsIn2))
+                        if (sportsMode.isFinished && matchState.phase == MatchPhase.ROUND) {
+                            matchState.onRoundKO(if (sportsMode.p1Score >= sportsMode.p2Score) 1 else 2)
+                        }
                     }
                 }
             }
@@ -770,6 +894,7 @@ class StickClashGame(
             monetization.recordMatchCompleted()
             if (gameMode == GameModeType.ONE_VS_AI) {
                 saveManager.addCoins(coinsEarned)
+                touchOverlay.spawnFloatingCoin(coinsEarned)
             }
         }
 
@@ -782,12 +907,19 @@ class StickClashGame(
         val c1 = characterRegistry.get(p1CharId)
         val c2 = characterRegistry.get(p2CharId)
 
+        val alpha = physicsWorld.interpolationAlpha
+        MapRenderer.renderBackground(shapeRenderer, worldBatch, mapAssets, camera, currentMap, totalElapsedSeconds.toFloat())
         shapeRenderer.projectionMatrix = camera.combined
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled)
-        MapRenderer.renderBackground(shapeRenderer, currentMap)
-        MapRenderer.renderMapEntities(shapeRenderer, builtMap)
-        stickmanRenderer.renderRagdoll(shapeRenderer, p1.rig, balance.ragdoll.dimensions, c1.bodyColor, c1, p1.facingDir)
-        stickmanRenderer.renderRagdoll(shapeRenderer, p2.rig, balance.ragdoll.dimensions, c2.bodyColor, c2, p2.facingDir)
+        MapRenderer.renderMapEntities(shapeRenderer, worldBatch, mapAssets, builtMap)
+        stickmanRenderer.renderRagdoll(
+            shapeRenderer, p1.rig, balance.ragdoll.dimensions, c1.bodyColor, c1, p1.facingDir,
+            alpha, p1.squashTimer, p1.impactFlashTimer, p1.animTime, p1.isGrounded, p1.attackAnimTimer
+        )
+        stickmanRenderer.renderRagdoll(
+            shapeRenderer, p2.rig, balance.ragdoll.dimensions, c2.bodyColor, c2, p2.facingDir,
+            alpha, p2.squashTimer, p2.impactFlashTimer, p2.animTime, p2.isGrounded, p2.attackAnimTimer
+        )
         for (ep in extraPlayers) {
             stickmanRenderer.renderRagdoll(shapeRenderer, ep.rig, balance.ragdoll.dimensions, ep.character?.bodyColor, ep.character, ep.facingDir)
             WeaponRenderer.render(shapeRenderer, ep)
@@ -805,6 +937,22 @@ class StickClashGame(
         effectManager.render(shapeRenderer)
         if (touchOverlay.debugEnabled) debugRenderer.render(physicsWorld.world, camera.combined)
 
+        touchOverlay.recordFrameTime(delta, physicsWorld.lastPhysicsStepMs, glProfiler.drawCalls)
+        glProfiler.reset()
+
+        val mapsList = mapRegistry.maps
+        val curMapIdx = mapsList.indexOfFirst { it.id == currentMapId }.coerceAtLeast(0)
+        val prevMap = mapsList[(curMapIdx - 1 + mapsList.size) % mapsList.size]
+        val nextMap = mapsList[(curMapIdx + 1) % mapsList.size]
+
+        // Project fighter head world positions for floating health bars
+        val p1Proj = camera.project(com.badlogic.gdx.math.Vector3(p1.rig.head.position.x, p1.rig.head.position.y + 0.95f, 0f))
+        val p1Sx = p1Proj.x
+        val p1Sy = p1Proj.y
+        val p2Proj = camera.project(com.badlogic.gdx.math.Vector3(p2.rig.head.position.x, p2.rig.head.position.y + 0.95f, 0f))
+        val p2Sx = p2Proj.x
+        val p2Sy = p2Proj.y
+
         touchOverlay.render(
             shapeRenderer = shapeRenderer,
             match = matchState,
@@ -818,7 +966,16 @@ class StickClashGame(
             p2Color = c2.bodyColor,
             difficultyLabel = diffCfg.label,
             mapName = currentMap.name,
-            coinsEarned = coinsEarned
+            coinsEarned = coinsEarned,
+            playerLevel = saveManager.getPlayerLevel(),
+            playerCoins = saveManager.getCoins(),
+            p1ScreenX = p1Sx,
+            p1ScreenY = p1Sy,
+            p2ScreenX = p2Sx,
+            p2ScreenY = p2Sy,
+            prevMap = prevMap,
+            currMap = currentMap,
+            nextMap = nextMap
         )
     }
 
@@ -833,10 +990,13 @@ class StickClashGame(
         wifiLan.stop()
         audioManager.dispose()
         shapeRenderer.dispose()
+        worldBatch.dispose()
+        mapAssets.dispose()
         debugRenderer.dispose()
         touchOverlay.dispose()
         menuOverlay.dispose()
         mapEditorOverlay.dispose()
+        designGallery.dispose()
         physicsWorld.dispose()
     }
 }

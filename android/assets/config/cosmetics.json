@@ -1,0 +1,27 @@
+{
+  "colors": [
+    { "id": "cyan", "name": "Cyan", "hex": "#00F5FF", "unlockCost": 0 },
+    { "id": "yellow", "name": "Yellow", "hex": "#FFEE14", "unlockCost": 0 },
+    { "id": "crimson", "name": "Crimson", "hex": "#FF4242", "unlockCost": 0 },
+    { "id": "emerald", "name": "Emerald", "hex": "#46E046", "unlockCost": 0 },
+    { "id": "violet", "name": "Violet", "hex": "#B85CFF", "unlockCost": 0 },
+    { "id": "orange", "name": "Orange", "hex": "#FF8C24", "unlockCost": 0 },
+    { "id": "white", "name": "White", "hex": "#FFFFFF", "unlockCost": 75 },
+    { "id": "cobalt", "name": "Cobalt", "hex": "#2E6BFF", "unlockCost": 75 },
+    { "id": "mint", "name": "Mint", "hex": "#4FFFB0", "unlockCost": 100 },
+    { "id": "magenta", "name": "Magenta", "hex": "#FF3EC8", "unlockCost": 120 },
+    { "id": "gold", "name": "Gold", "hex": "#FFD23F", "unlockCost": 150 },
+    { "id": "obsidian", "name": "Obsidian", "hex": "#2B3445", "unlockCost": 200 }
+  ],
+  "heads": [
+    { "id": "none", "name": "None", "style": "NONE", "unlockCost": 0 },
+    { "id": "top_hat", "name": "Top Hat", "style": "TOP_HAT", "unlockCost": 0 },
+    { "id": "headband", "name": "Headband", "style": "HEADBAND", "unlockCost": 0 },
+    { "id": "cap", "name": "Cap", "style": "CAP", "unlockCost": 80 },
+    { "id": "crown", "name": "Crown", "style": "CROWN", "unlockCost": 150 },
+    { "id": "wizard_hat", "name": "Wizard", "style": "WIZARD_HAT", "unlockCost": 140 },
+    { "id": "viking_helm", "name": "Viking", "style": "VIKING_HELM", "unlockCost": 160 },
+    { "id": "halo", "name": "Halo", "style": "HALO", "unlockCost": 180 },
+    { "id": "ninja_hood", "name": "Ninja", "style": "NINJA_HOOD", "unlockCost": 200 }
+  ]
+}

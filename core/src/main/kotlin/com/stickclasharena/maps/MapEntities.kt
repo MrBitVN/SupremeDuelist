@@ -12,11 +12,14 @@ import com.stickclasharena.combat.CombatEventBus
 import com.stickclasharena.combat.CombatFormula
 import com.stickclasharena.combat.KOCause
 import com.stickclasharena.data.BouncePadConfig
+import com.stickclasharena.data.BreakablePlatformConfig
 import com.stickclasharena.data.CombatConfig
 import com.stickclasharena.data.DirectionalBlockConfig
 import com.stickclasharena.data.HazardConfig
 import com.stickclasharena.data.MovingDockConfig
+import com.stickclasharena.data.PlatformConfig
 import com.stickclasharena.data.PortalPairConfig
+import com.stickclasharena.data.RotatingBladeConfig
 import com.stickclasharena.physics.RagdollState
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -231,6 +234,108 @@ class DirectionalBlockEntity(val config: DirectionalBlockConfig) {
             val pos = f.rig.torso.position
             if (abs(pos.x - config.x) <= halfW && abs(pos.y - config.y) <= halfH) {
                 f.rig.torso.applyForceToCenter(config.dirX * config.force, config.dirY * config.force, true)
+            }
+        }
+    }
+}
+
+class BreakablePlatformEntity(
+    val config: BreakablePlatformConfig,
+    val body: Body
+) {
+    var hp: Float = config.maxHp
+    var broken: Boolean = false
+        private set
+    private var respawnTimer: Float = 0f
+
+    fun applyDamage(amount: Float) {
+        if (broken) return
+        hp -= amount
+        if (hp <= 0f) {
+            broken = true
+            respawnTimer = config.respawnSeconds
+            body.isActive = false
+        }
+    }
+
+    fun update(dt: Float, fighters: List<FighterController>) {
+        if (broken) {
+            respawnTimer -= dt
+            if (respawnTimer <= 0f) {
+                broken = false
+                hp = config.maxHp
+                body.isActive = true
+            }
+            return
+        }
+        // Heavy stomp or downward landing chips breakable platform HP
+        val halfW = config.width * 0.5f + 0.2f
+        val topY = config.y + config.height * 0.5f
+        for (f in fighters) {
+            val feetY = (f.rig.shinL.position.y + f.rig.shinR.position.y) * 0.5f
+            if (abs(f.rig.torso.position.x - config.x) <= halfW && abs(feetY - topY) <= 0.65f) {
+                if (f.rig.torso.linearVelocity.y < -6f) {
+                    applyDamage(12f)
+                }
+            }
+        }
+    }
+}
+
+class RotatingBladeEntity(val config: RotatingBladeConfig) {
+    var angleDeg: Float = 0f
+        private set
+    private val cooldowns = mutableMapOf<Int, Float>()
+
+    fun update(
+        dt: Float,
+        fighters: List<FighterController>,
+        combatConfig: CombatConfig,
+        eventBus: CombatEventBus
+    ) {
+        angleDeg = (angleDeg + config.angularSpeedDeg * dt) % 360f
+        cooldowns.entries.forEach { it.setValue((it.value - dt).coerceAtLeast(0f)) }
+
+        for (f in fighters) {
+            if (f.hurtbox.isDefeated || f.hurtbox.invulnerableTimer > 0f || f.rig.state == RagdollState.OOB) continue
+            if ((cooldowns[f.fighterId] ?: 0f) > 0f) continue
+            val pos = f.rig.torso.position
+            val dx = pos.x - config.x
+            val dy = pos.y - config.y
+            val dist = hypot(dx, dy)
+            if (dist <= config.radius + 0.45f) {
+                cooldowns[f.fighterId] = config.cooldownSeconds
+                val dir = if (dx >= 0f) 1f else -1f
+                f.hurtbox.hp = (f.hurtbox.hp - config.damage).coerceAtLeast(0f)
+                val stun = f.hurtbox.applyStunWithCap(0.28f, combatConfig)
+                f.rig.applyImpulseToTorso(dir * config.knockback, config.knockback * 0.55f, stun)
+                eventBus.publish(
+                    CombatEvent.HitEvent(
+                        attackerId = -1,
+                        targetId = f.fighterId,
+                        damage = config.damage,
+                        knockbackX = dir * config.knockback,
+                        knockbackY = config.knockback * 0.55f,
+                        hitX = config.x,
+                        hitY = config.y,
+                        targetRemainingHp = f.hurtbox.hp
+                    )
+                )
+            }
+        }
+    }
+}
+
+class ConveyorPlatformEntity(val config: PlatformConfig) {
+    fun update(fighters: List<FighterController>) {
+        if (abs(config.conveyorSpeed) < 0.01f) return
+        val halfW = config.width * 0.5f + 0.2f
+        val topY = config.y + config.height * 0.5f
+        for (f in fighters) {
+            if (f.rig.state == RagdollState.OOB) continue
+            val feetY = (f.rig.shinL.position.y + f.rig.shinR.position.y) * 0.5f
+            if (abs(f.rig.torso.position.x - config.x) <= halfW && abs(feetY - topY) <= 0.75f) {
+                f.rig.torso.applyForceToCenter(config.conveyorSpeed * 18f, 0f, true)
             }
         }
     }

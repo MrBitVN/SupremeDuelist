@@ -26,6 +26,11 @@ object ConfigLoader {
         return parseWeapons(json)
     }
 
+    fun loadCosmetics(path: String = "config/cosmetics.json"): CosmeticsConfig {
+        val json = Gdx.files.internal(path).readString("UTF-8")
+        return parseCosmetics(json)
+    }
+
     fun loadAi(path: String = "config/ai.json"): AiConfig {
         val json = Gdx.files.internal(path).readString("UTF-8")
         return parseAi(json)
@@ -229,7 +234,9 @@ object ConfigLoader {
                         height = pl.getFloat("height"),
                         friction = pl.getFloat("friction"),
                         restitution = pl.getFloat("restitution"),
-                        oneWay = pl.getBoolean("oneWay", false)
+                        oneWay = pl.getBoolean("oneWay", false),
+                        surface = pl.getString("surface", "NORMAL"),
+                        conveyorSpeed = pl.getFloat("conveyorSpeed", 0f)
                     )
                 )
                 pl = pl.next
@@ -319,6 +326,37 @@ object ConfigLoader {
                 )
                 db = db.next
             }
+            val breakables = mutableListOf<BreakablePlatformConfig>()
+            var br: JsonValue? = mapNode.get("breakablePlatforms")?.child
+            while (br != null) {
+                breakables.add(
+                    BreakablePlatformConfig(
+                        x = br.getFloat("x"),
+                        y = br.getFloat("y"),
+                        width = br.getFloat("width"),
+                        height = br.getFloat("height"),
+                        maxHp = br.getFloat("maxHp", 30f),
+                        respawnSeconds = br.getFloat("respawnSeconds", 4.0f)
+                    )
+                )
+                br = br.next
+            }
+            val blades = mutableListOf<RotatingBladeConfig>()
+            var bl: JsonValue? = mapNode.get("rotatingBlades")?.child
+            while (bl != null) {
+                blades.add(
+                    RotatingBladeConfig(
+                        x = bl.getFloat("x"),
+                        y = bl.getFloat("y"),
+                        radius = bl.getFloat("radius", 0.85f),
+                        angularSpeedDeg = bl.getFloat("angularSpeedDeg", 180f),
+                        damage = bl.getFloat("damage", 14f),
+                        knockback = bl.getFloat("knockback", 65f),
+                        cooldownSeconds = bl.getFloat("cooldownSeconds", 0.7f)
+                    )
+                )
+                bl = bl.next
+            }
             mapList.add(
                 MapDefinition(
                     id = mapNode.getString("id"),
@@ -346,7 +384,10 @@ object ConfigLoader {
                     bouncePads = pads,
                     hazards = hazards,
                     portals = portals,
-                    directionalBlocks = dirBlocks
+                    directionalBlocks = dirBlocks,
+                    breakablePlatforms = breakables,
+                    rotatingBlades = blades,
+                    musicTag = mapNode.getString("musicTag", "battle_theme")
                 )
             )
             mapNode = mapNode.next
@@ -381,12 +422,45 @@ object ConfigLoader {
                     hitStopSeconds = node.getFloat("hitStopSeconds"),
                     trailDuration = node.getFloat("trailDuration"),
                     colorHex = node.getString("color"),
-                    special = specialMap
+                    special = specialMap,
+                    unlockCost = node.getInt("unlockCost", 0),
+                    behavior = node.getString("behavior", "MELEE_SWING")
                 )
             )
             node = node.next
         }
         return WeaponsConfig(weapons = list)
+    }
+
+    fun parseCosmetics(jsonString: String): CosmeticsConfig {
+        val root = reader.parse(jsonString)
+        val colors = mutableListOf<ColorCosmetic>()
+        var cNode: JsonValue? = root.get("colors")?.child
+        while (cNode != null) {
+            colors.add(
+                ColorCosmetic(
+                    id = cNode.getString("id"),
+                    name = cNode.getString("name"),
+                    hex = cNode.getString("hex"),
+                    unlockCost = cNode.getInt("unlockCost", 0)
+                )
+            )
+            cNode = cNode.next
+        }
+        val heads = mutableListOf<HeadCosmetic>()
+        var hNode: JsonValue? = root.get("heads")?.child
+        while (hNode != null) {
+            heads.add(
+                HeadCosmetic(
+                    id = hNode.getString("id"),
+                    name = hNode.getString("name"),
+                    style = hNode.getString("style"),
+                    unlockCost = hNode.getInt("unlockCost", 0)
+                )
+            )
+            hNode = hNode.next
+        }
+        return CosmeticsConfig(colors = colors, heads = heads)
     }
 
     fun parseAi(jsonString: String): AiConfig {

@@ -38,9 +38,39 @@ class RagdollRig(
         thighR, shinR
     )
 
+    // Pre-allocated interpolation buffers (zero GC in render loop)
+    val prevX = FloatArray(10)
+    val prevY = FloatArray(10)
+    val prevAngle = FloatArray(10)
+
+    fun capturePrevTransforms() {
+        for (i in allBodies.indices) {
+            val b = allBodies[i]
+            prevX[i] = b.position.x
+            prevY[i] = b.position.y
+            prevAngle[i] = b.angle
+        }
+    }
+
+    fun interpX(index: Int, alpha: Float): Float {
+        val cur = allBodies[index].position.x
+        return prevX[index] + (cur - prevX[index]) * alpha
+    }
+
+    fun interpY(index: Int, alpha: Float): Float {
+        val cur = allBodies[index].position.y
+        return prevY[index] + (cur - prevY[index]) * alpha
+    }
+
+    fun interpAngle(index: Int, alpha: Float): Float {
+        val cur = allBodies[index].angle
+        return prevAngle[index] + (cur - prevAngle[index]) * alpha
+    }
+
     var state: RagdollState = RagdollState.ALIVE
     var stunTimer: Float = 0f
     var groundVelocityX: Float = 0f
+    var ragdollBlend: Float = 0f // 0 = procedural/upright, 1 = full limp ragdoll
 
     fun updateTimers(dt: Float) {
         if (state == RagdollState.STUNNED) {
@@ -71,6 +101,19 @@ class RagdollRig(
                 stunTimer = 0f
             }
             RagdollState.KO, RagdollState.OOB -> Unit
+        }
+    }
+
+    fun teleportTo(targetX: Float, targetY: Float) {
+        val dx = targetX - torso.position.x
+        val dy = targetY - torso.position.y
+        for (i in allBodies.indices) {
+            val b = allBodies[i]
+            val nx = b.position.x + dx
+            val ny = b.position.y + dy
+            b.setTransform(nx, ny, b.angle)
+            prevX[i] = nx
+            prevY[i] = ny
         }
     }
 

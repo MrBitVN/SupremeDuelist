@@ -1,0 +1,32 @@
+{
+  "mood": "STEPS",
+  "skyTop": "#283652",
+  "skyBottom": "#586E94",
+  "platformFill": "#505A6E",
+  "platformTop": "#DCE6F5",
+  "platformOutline": "#0A1526",
+  "animatedElement": "LANTERNS",
+  "layers": [
+    {
+      "file": "far.png",
+      "parallax": 0.15,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    },
+    {
+      "file": "mid.png",
+      "parallax": 0.4,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    },
+    {
+      "file": "near.png",
+      "parallax": 0.72,
+      "offsetX": 0.0,
+      "offsetY": 0.0,
+      "scale": 1.0
+    }
+  ]
+}

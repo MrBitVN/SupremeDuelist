@@ -1,347 +1,263 @@
 {
   "maps": [
     {
-      "id": "arena_classic",
-      "name": "Arena Classic",
+      "id": "dojo",
+      "name": "Dojo",
       "theme": "CLASSIC",
+      "musicTag": "dojo_theme",
       "bounds": {
         "minX": -16.0,
         "maxX": 16.0,
         "minY": -10.0,
         "maxY": 14.0,
-        "oobY": -7.5,
-        "wallThickness": 1.0
+        "oobY": -9.5,
+        "wallThickness": 1.5
       },
       "camera": {
-        "minWidth": 26.0,
-        "minHeight": 15.0,
-        "maxWidth": 34.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.2
-      },
-      "spawnPoints": [
-        {
-          "x": -4.5,
-          "y": 0.2
-        },
-        {
-          "x": 4.5,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 0.2
-        },
-        {
-          "x": 2.0,
-          "y": 0.2
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.2,
-          "width": 18.0,
-          "height": 1.2,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        }
-      ],
-      "movingDocks": [],
-      "bouncePads": [],
-      "hazards": []
-    },
-    {
-      "id": "steps_platform",
-      "name": "Steps Platform",
-      "theme": "STEPS",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.6
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -7.5,
-          "y": 3.4
-        },
-        {
-          "x": 7.5,
-          "y": 3.4
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.6,
-          "width": 16.0,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -7.2,
-          "y": 0.6,
-          "width": 5.2,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 7.2,
-          "y": 0.6,
-          "width": 5.2,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 0.0,
-          "y": 3.1,
-          "width": 6.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [],
-      "bouncePads": [],
-      "hazards": []
-    },
-    {
-      "id": "moving_dock",
-      "name": "Moving Dock",
-      "theme": "DOCK",
-      "bounds": {
-        "minX": -17.0,
-        "maxX": 17.0,
-        "minY": -10.5,
-        "maxY": 15.0,
-        "oobY": -8.0,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 28.0,
-        "minHeight": 16.0,
-        "maxWidth": 36.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.4
-      },
-      "spawnPoints": [
-        {
-          "x": -4.0,
-          "y": 0.4
-        },
-        {
-          "x": 4.0,
-          "y": 0.4
-        },
-        {
-          "x": -1.5,
-          "y": 0.4
-        },
-        {
-          "x": 1.5,
-          "y": 0.4
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 11.0,
-          "height": 1.1,
-          "friction": 0.85,
-          "restitution": 0.05,
-          "oneWay": false
-        }
-      ],
-      "movingDocks": [
-        {
-          "startX": -8.2,
-          "startY": -0.4,
-          "endX": -5.4,
-          "endY": 2.2,
-          "width": 4.2,
-          "height": 0.55,
-          "speed": 1.4,
-          "friction": 0.9
-        },
-        {
-          "startX": 8.2,
-          "startY": 2.2,
-          "endX": 5.4,
-          "endY": -0.4,
-          "width": 4.2,
-          "height": 0.55,
-          "speed": 1.4,
-          "friction": 0.9
-        }
-      ],
-      "bouncePads": [],
-      "hazards": []
-    },
-    {
-      "id": "bounce_pad",
-      "name": "Bounce Pad",
-      "theme": "BOUNCE",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 16.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 28.0,
-        "minHeight": 16.0,
-        "maxWidth": 36.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 2.0
-      },
-      "spawnPoints": [
-        {
-          "x": -3.5,
-          "y": 0.2
-        },
-        {
-          "x": 3.5,
-          "y": 0.2
-        },
-        {
-          "x": -6.5,
-          "y": 0.2
-        },
-        {
-          "x": 6.5,
-          "y": 0.2
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.5,
-          "width": 18.0,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": 0.0,
-          "y": 3.6,
-          "width": 5.6,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [],
-      "bouncePads": [
-        {
-          "x": -6.8,
-          "y": -1.8,
-          "width": 2.2,
-          "height": 0.35,
-          "launchVelocityY": 19.5,
-          "cooldownSeconds": 0.35
-        },
-        {
-          "x": 6.8,
-          "y": -1.8,
-          "width": 2.2,
-          "height": 0.35,
-          "launchVelocityY": 19.5,
-          "cooldownSeconds": 0.35
-        }
-      ],
-      "hazards": []
-    },
-    {
-      "id": "hazard_zone",
-      "name": "Hazard Zone",
-      "theme": "HAZARD",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
         "offsetY": 1.5
       },
       "spawnPoints": [
         {
-          "x": -5.5,
+          "x": -7.2,
           "y": 0.2
         },
         {
-          "x": 5.5,
+          "x": 7.2,
           "y": 0.2
         },
         {
-          "x": -2.5,
-          "y": 3.2
+          "x": -3.2,
+          "y": 0.2
         },
         {
-          "x": 2.5,
-          "y": 3.2
+          "x": 3.2,
+          "y": 0.2
         }
       ],
       "platforms": [
         {
           "x": 0.0,
           "y": -2.4,
-          "width": 18.0,
-          "height": 1.1,
-          "friction": 0.8,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": false
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
           "x": 0.0,
-          "y": 1.8,
-          "width": 6.5,
+          "y": 3.4,
+          "width": 4.2,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "harbor",
+      "name": "Harbor",
+      "theme": "DOCK",
+      "musicTag": "harbor_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [
+        {
+          "startX": -4.0,
+          "startY": 2.2,
+          "endX": 4.0,
+          "endY": 2.2,
+          "width": 3.8,
+          "height": 0.45,
+          "speed": 2.6,
+          "friction": 0.7
+        }
+      ],
+      "bouncePads": [],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "lava_bridge",
+      "name": "Lava Bridge",
+      "theme": "HAZARD",
+      "musicTag": "volcano_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         }
       ],
       "movingDocks": [],
@@ -350,364 +266,1417 @@
         {
           "kind": "SPIKE",
           "x": 0.0,
-          "y": -1.65,
+          "y": -1.55,
           "width": 3.2,
-          "height": 0.45,
+          "height": 0.5,
           "cycleSeconds": 4.2,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.4,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
           "damage": 14.0,
-          "knockbackX": 0.0,
-          "knockbackY": 72.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
-        },
-        {
-          "kind": "LASER",
-          "x": 0.0,
-          "y": 4.2,
-          "width": 12.0,
-          "height": 0.32,
-          "cycleSeconds": 5.0,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
-          "damage": 16.0,
-          "knockbackX": 45.0,
-          "knockbackY": 45.0,
-          "hitStunSeconds": 0.38,
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
           "cooldownSeconds": 0.65
         }
+      ],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [
+        {
+          "x": 0.0,
+          "y": 2.6,
+          "width": 4.0,
+          "height": 0.45,
+          "maxHp": 30.0,
+          "respawnSeconds": 4.0
+        }
+      ],
+      "rotatingBlades": []
+    },
+    {
+      "id": "neon_lab",
+      "name": "Neon Lab",
+      "theme": "BOUNCE",
+      "musicTag": "cyber_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 3.4,
+          "width": 4.2,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [
+        {
+          "x": 0.0,
+          "y": -1.7,
+          "width": 2.4,
+          "height": 0.35,
+          "launchVelocityY": 19.0,
+          "cooldownSeconds": 0.35
+        }
+      ],
+      "hazards": [
+        {
+          "kind": "LASER",
+          "x": 0.0,
+          "y": -1.55,
+          "width": 3.2,
+          "height": 0.5,
+          "cycleSeconds": 4.2,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
+          "damage": 14.0,
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
+          "cooldownSeconds": 0.65
+        }
+      ],
+      "portals": [
+        {
+          "ax": -7.5,
+          "ay": -0.5,
+          "bx": 7.5,
+          "by": 2.5,
+          "radius": 0.85,
+          "cooldownSeconds": 1.1
+        }
+      ],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "ice_cavern",
+      "name": "Ice Cavern",
+      "theme": "STEPS",
+      "musicTag": "ice_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [
+        {
+          "kind": "SPIKE",
+          "x": 0.0,
+          "y": -1.55,
+          "width": 3.2,
+          "height": 0.5,
+          "cycleSeconds": 4.2,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
+          "damage": 14.0,
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
+          "cooldownSeconds": 0.65
+        }
+      ],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "desert_ruins",
+      "name": "Desert Ruins",
+      "theme": "CLASSIC",
+      "musicTag": "desert_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [
+        {
+          "x": 0.0,
+          "y": 1.2,
+          "width": 4.5,
+          "height": 4.5,
+          "dirX": 0.0,
+          "dirY": 1.0,
+          "force": 120.0
+        }
+      ],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "jungle_temple",
+      "name": "Jungle Temple",
+      "theme": "STEPS",
+      "musicTag": "jungle_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 3.4,
+          "width": 4.2,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [
+        {
+          "x": 0.0,
+          "y": -1.7,
+          "width": 2.4,
+          "height": 0.35,
+          "launchVelocityY": 19.0,
+          "cooldownSeconds": 0.35
+        }
+      ],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": [
+        {
+          "x": 0.0,
+          "y": 2.4,
+          "radius": 0.85,
+          "angularSpeedDeg": 200.0,
+          "damage": 14.0,
+          "knockback": 60.0,
+          "cooldownSeconds": 0.7
+        }
       ]
     },
     {
-      "id": "port_harbor",
-      "name": "Port Harbor",
+      "id": "space_station",
+      "name": "Space Station",
+      "theme": "BOUNCE",
+      "musicTag": "space_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [],
+      "portals": [
+        {
+          "ax": -7.5,
+          "ay": -0.5,
+          "bx": 7.5,
+          "by": 2.5,
+          "radius": 0.85,
+          "cooldownSeconds": 1.1
+        }
+      ],
+      "directionalBlocks": [
+        {
+          "x": 0.0,
+          "y": 1.2,
+          "width": 4.5,
+          "height": 4.5,
+          "dirX": 0.0,
+          "dirY": 1.0,
+          "force": 120.0
+        }
+      ],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "haunted_mansion",
+      "name": "Haunted Mansion",
+      "theme": "HAZARD",
+      "musicTag": "spooky_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [
+        {
+          "startX": -4.0,
+          "startY": 2.2,
+          "endX": 4.0,
+          "endY": 2.2,
+          "width": 3.8,
+          "height": 0.45,
+          "speed": 2.6,
+          "friction": 0.7
+        }
+      ],
+      "bouncePads": [],
+      "hazards": [
+        {
+          "kind": "SPIKE",
+          "x": 0.0,
+          "y": -1.55,
+          "width": 3.2,
+          "height": 0.5,
+          "cycleSeconds": 4.2,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
+          "damage": 14.0,
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
+          "cooldownSeconds": 0.65
+        }
+      ],
+      "portals": [
+        {
+          "ax": -7.5,
+          "ay": -0.5,
+          "bx": 7.5,
+          "by": 2.5,
+          "radius": 0.85,
+          "cooldownSeconds": 1.1
+        }
+      ],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "candy_land",
+      "name": "Candy Land",
+      "theme": "BOUNCE",
+      "musicTag": "candy_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 3.4,
+          "width": 4.2,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [
+        {
+          "x": 0.0,
+          "y": -1.7,
+          "width": 2.4,
+          "height": 0.35,
+          "launchVelocityY": 19.0,
+          "cooldownSeconds": 0.35
+        }
+      ],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [
+        {
+          "x": 0.0,
+          "y": 2.6,
+          "width": 4.0,
+          "height": 0.45,
+          "maxHp": 30.0,
+          "respawnSeconds": 4.0
+        }
+      ],
+      "rotatingBlades": []
+    },
+    {
+      "id": "sky_islands",
+      "name": "Sky Islands",
+      "theme": "CLASSIC",
+      "musicTag": "sky_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [
+        {
+          "startX": -4.0,
+          "startY": 2.2,
+          "endX": 4.0,
+          "endY": 2.2,
+          "width": 3.8,
+          "height": 0.45,
+          "speed": 2.6,
+          "friction": 0.7
+        }
+      ],
+      "bouncePads": [
+        {
+          "x": 0.0,
+          "y": -1.7,
+          "width": 2.4,
+          "height": 0.35,
+          "launchVelocityY": 19.0,
+          "cooldownSeconds": 0.35
+        }
+      ],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [
+        {
+          "x": 0.0,
+          "y": 1.2,
+          "width": 4.5,
+          "height": 4.5,
+          "dirX": 0.0,
+          "dirY": 1.0,
+          "force": 120.0
+        }
+      ],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "factory_conveyor",
+      "name": "Factory Conveyor",
+      "theme": "HAZARD",
+      "musicTag": "factory_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 3.2
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [
+        {
+          "kind": "LASER",
+          "x": 0.0,
+          "y": -1.55,
+          "width": 3.2,
+          "height": 0.5,
+          "cycleSeconds": 4.2,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
+          "damage": 14.0,
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
+          "cooldownSeconds": 0.65
+        }
+      ],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": [
+        {
+          "x": 0.0,
+          "y": 2.4,
+          "radius": 0.85,
+          "angularSpeedDeg": 200.0,
+          "damage": 14.0,
+          "knockback": 60.0,
+          "cooldownSeconds": 0.7
+        }
+      ]
+    },
+    {
+      "id": "volcano",
+      "name": "Volcano",
+      "theme": "HAZARD",
+      "musicTag": "volcano_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 3.4,
+          "width": 4.2,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [
+        {
+          "kind": "SPIKE",
+          "x": 0.0,
+          "y": -1.55,
+          "width": 3.2,
+          "height": 0.5,
+          "cycleSeconds": 4.2,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
+          "damage": 14.0,
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
+          "cooldownSeconds": 0.65
+        }
+      ],
+      "portals": [],
+      "directionalBlocks": [
+        {
+          "x": 0.0,
+          "y": 1.2,
+          "width": 4.5,
+          "height": 4.5,
+          "dirX": 0.0,
+          "dirY": 1.0,
+          "force": 120.0
+        }
+      ],
+      "breakablePlatforms": [
+        {
+          "x": 0.0,
+          "y": 2.6,
+          "width": 4.0,
+          "height": 0.45,
+          "maxHp": 30.0,
+          "respawnSeconds": 4.0
+        }
+      ],
+      "rotatingBlades": []
+    },
+    {
+      "id": "snow_peak",
+      "name": "Snow Peak",
+      "theme": "STEPS",
+      "musicTag": "ice_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [
+        {
+          "x": 0.0,
+          "y": 1.2,
+          "width": 4.5,
+          "height": 4.5,
+          "dirX": 0.0,
+          "dirY": 1.0,
+          "force": 120.0
+        }
+      ],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "pirate_ship",
+      "name": "Pirate Ship",
       "theme": "DOCK",
+      "musicTag": "harbor_theme",
       "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
+        "minX": -16.0,
+        "maxX": 16.0,
         "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
       },
       "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
         "offsetY": 1.5
       },
       "spawnPoints": [
         {
-          "x": -5.0,
+          "x": -7.2,
           "y": 0.2
         },
         {
-          "x": 5.0,
+          "x": 7.2,
           "y": 0.2
         },
         {
-          "x": -2.0,
-          "y": 2.8
+          "x": -3.2,
+          "y": 0.2
         },
         {
-          "x": 2.0,
-          "y": 2.8
+          "x": 3.2,
+          "y": 0.2
         }
       ],
       "platforms": [
         {
           "x": 0.0,
           "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": false
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": -5.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": 5.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         }
       ],
       "movingDocks": [
         {
-          "startX": -2.0,
-          "startY": 3.2,
-          "endX": 2.0,
-          "endY": 3.2,
-          "width": 4.0,
-          "height": 0.5,
-          "speed": 1.5,
-          "friction": 0.9
-        }
-      ],
-      "bouncePads": [],
-      "hazards": [],
-      "portals": [],
-      "directionalBlocks": []
-    },
-    {
-      "id": "moonlit_woods",
-      "name": "Moonlit Woods",
-      "theme": "STEPS",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -4.5,
-          "y": 1.2,
-          "width": 5.0,
+          "startX": -4.0,
+          "startY": 2.2,
+          "endX": 4.0,
+          "endY": 2.2,
+          "width": 3.8,
           "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 4.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
+          "speed": 2.6,
+          "friction": 0.7
         }
       ],
-      "movingDocks": [],
-      "bouncePads": [],
-      "hazards": [
-        {
-          "kind": "LASER",
-          "x": 0.0,
-          "y": 4.0,
-          "width": 10.0,
-          "height": 0.32,
-          "cycleSeconds": 4.8,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
-          "damage": 14.0,
-          "knockbackX": 40.0,
-          "knockbackY": 40.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
-        }
-      ],
-      "portals": [],
-      "directionalBlocks": []
-    },
-    {
-      "id": "portal_nexus",
-      "name": "Portal Nexus",
-      "theme": "BOUNCE",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -3.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 3.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [],
       "bouncePads": [
         {
           "x": 0.0,
           "y": -1.7,
           "width": 2.4,
           "height": 0.35,
-          "launchVelocityY": 18.5,
+          "launchVelocityY": 19.0,
           "cooldownSeconds": 0.35
         }
       ],
       "hazards": [],
-      "portals": [
-        {
-          "ax": -7.0,
-          "ay": 2.4,
-          "bx": 7.0,
-          "by": 2.4,
-          "radius": 0.85,
-          "cooldownSeconds": 1.1
-        }
-      ],
-      "directionalBlocks": []
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
     },
     {
-      "id": "cyber_grid",
-      "name": "Cyber Grid",
-      "theme": "HAZARD",
+      "id": "cyber_city",
+      "name": "Cyber City",
+      "theme": "BOUNCE",
+      "musicTag": "cyber_theme",
       "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
+        "minX": -16.0,
+        "maxX": 16.0,
         "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
       },
       "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
         "offsetY": 1.5
       },
       "spawnPoints": [
         {
-          "x": -5.0,
+          "x": -7.2,
           "y": 0.2
         },
         {
-          "x": 5.0,
+          "x": 7.2,
           "y": 0.2
         },
         {
-          "x": -2.0,
-          "y": 2.8
+          "x": -3.2,
+          "y": 0.2
         },
         {
-          "x": 2.0,
-          "y": 2.8
+          "x": 3.2,
+          "y": 0.2
         }
       ],
       "platforms": [
         {
           "x": 0.0,
           "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": false
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": -5.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": 5.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 3.4,
+          "width": 4.2,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         }
       ],
       "movingDocks": [],
@@ -716,1171 +1685,848 @@
         {
           "kind": "LASER",
           "x": 0.0,
-          "y": 4.0,
-          "width": 10.0,
-          "height": 0.32,
-          "cycleSeconds": 4.8,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
+          "y": -1.55,
+          "width": 3.2,
+          "height": 0.5,
+          "cycleSeconds": 4.2,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
           "damage": 14.0,
-          "knockbackX": 40.0,
-          "knockbackY": 40.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
+          "cooldownSeconds": 0.65
         }
       ],
       "portals": [
         {
-          "ax": -7.0,
-          "ay": 2.4,
-          "bx": 7.0,
-          "by": 2.4,
+          "ax": -7.5,
+          "ay": -0.5,
+          "bx": 7.5,
+          "by": 2.5,
           "radius": 0.85,
           "cooldownSeconds": 1.1
         }
       ],
-      "directionalBlocks": [
-        {
-          "x": 0.0,
-          "y": 0.5,
-          "width": 2.6,
-          "height": 2.2,
-          "dirX": 0.0,
-          "dirY": 1.0,
-          "force": 340.0
-        }
-      ]
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
     },
     {
-      "id": "sky_citadel",
-      "name": "Sky Citadel",
-      "theme": "CLASSIC",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -4.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 4.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [
-        {
-          "startX": -2.0,
-          "startY": 3.2,
-          "endX": 2.0,
-          "endY": 3.2,
-          "width": 4.0,
-          "height": 0.5,
-          "speed": 1.5,
-          "friction": 0.9
-        }
-      ],
-      "bouncePads": [],
-      "hazards": [],
-      "portals": [],
-      "directionalBlocks": []
-    },
-    {
-      "id": "lava_core",
-      "name": "Lava Core",
-      "theme": "HAZARD",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -3.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 3.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [],
-      "bouncePads": [],
-      "hazards": [
-        {
-          "kind": "LASER",
-          "x": 0.0,
-          "y": 4.0,
-          "width": 10.0,
-          "height": 0.32,
-          "cycleSeconds": 4.8,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
-          "damage": 14.0,
-          "knockbackX": 40.0,
-          "knockbackY": 40.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
-        }
-      ],
-      "portals": [],
-      "directionalBlocks": []
-    },
-    {
-      "id": "ice_rink",
-      "name": "Ice Rink",
-      "theme": "STEPS",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.2,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -5.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 5.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [],
-      "bouncePads": [],
-      "hazards": [],
-      "portals": [],
-      "directionalBlocks": [
-        {
-          "x": 0.0,
-          "y": 0.5,
-          "width": 2.6,
-          "height": 2.2,
-          "dirX": 0.0,
-          "dirY": 1.0,
-          "force": 340.0
-        }
-      ]
-    },
-    {
-      "id": "wind_tunnel",
-      "name": "Wind Tunnel",
-      "theme": "CLASSIC",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -4.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 4.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [],
-      "bouncePads": [],
-      "hazards": [],
-      "portals": [],
-      "directionalBlocks": [
-        {
-          "x": 0.0,
-          "y": 0.5,
-          "width": 2.6,
-          "height": 2.2,
-          "dirX": 0.0,
-          "dirY": 1.0,
-          "force": 340.0
-        }
-      ]
-    },
-    {
-      "id": "twin_towers",
-      "name": "Twin Towers",
-      "theme": "STEPS",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -3.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 3.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [
-        {
-          "startX": -2.0,
-          "startY": 3.2,
-          "endX": 2.0,
-          "endY": 3.2,
-          "width": 4.0,
-          "height": 0.5,
-          "speed": 1.5,
-          "friction": 0.9
-        }
-      ],
-      "bouncePads": [],
-      "hazards": [],
-      "portals": [
-        {
-          "ax": -7.0,
-          "ay": 2.4,
-          "bx": 7.0,
-          "by": 2.4,
-          "radius": 0.85,
-          "cooldownSeconds": 1.1
-        }
-      ],
-      "directionalBlocks": []
-    },
-    {
-      "id": "canyon_bridge",
-      "name": "Canyon Bridge",
-      "theme": "CLASSIC",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -5.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 5.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [
-        {
-          "startX": -2.0,
-          "startY": 3.2,
-          "endX": 2.0,
-          "endY": 3.2,
-          "width": 4.0,
-          "height": 0.5,
-          "speed": 1.5,
-          "friction": 0.9
-        }
-      ],
-      "bouncePads": [],
-      "hazards": [
-        {
-          "kind": "LASER",
-          "x": 0.0,
-          "y": 4.0,
-          "width": 10.0,
-          "height": 0.32,
-          "cycleSeconds": 4.8,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
-          "damage": 14.0,
-          "knockbackX": 40.0,
-          "knockbackY": 40.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
-        }
-      ],
-      "portals": [],
-      "directionalBlocks": []
-    },
-    {
-      "id": "factory_line",
-      "name": "Factory Line",
+      "id": "underwater_dome",
+      "name": "Underwater Dome",
       "theme": "DOCK",
+      "musicTag": "ocean_theme",
       "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
+        "minX": -16.0,
+        "maxX": 16.0,
         "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
       },
       "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
         "offsetY": 1.5
       },
       "spawnPoints": [
         {
-          "x": -5.0,
+          "x": -7.2,
           "y": 0.2
         },
         {
-          "x": 5.0,
+          "x": 7.2,
           "y": 0.2
         },
         {
-          "x": -2.0,
-          "y": 2.8
+          "x": -3.2,
+          "y": 0.2
         },
         {
-          "x": 2.0,
-          "y": 2.8
+          "x": 3.2,
+          "y": 0.2
         }
       ],
       "platforms": [
         {
           "x": 0.0,
           "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": false
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": -4.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": 4.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [
-        {
-          "startX": -2.0,
-          "startY": 3.2,
-          "endX": 2.0,
-          "endY": 3.2,
-          "width": 4.0,
-          "height": 0.5,
-          "speed": 1.5,
-          "friction": 0.9
-        }
-      ],
-      "bouncePads": [],
-      "hazards": [
-        {
-          "kind": "LASER",
-          "x": 0.0,
-          "y": 4.0,
-          "width": 10.0,
-          "height": 0.32,
-          "cycleSeconds": 4.8,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
-          "damage": 14.0,
-          "knockbackX": 40.0,
-          "knockbackY": 40.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
-        }
-      ],
-      "portals": [],
-      "directionalBlocks": [
-        {
-          "x": 0.0,
-          "y": 0.5,
-          "width": 2.6,
-          "height": 2.2,
-          "dirX": 0.0,
-          "dirY": 1.0,
-          "force": 340.0
-        }
-      ]
-    },
-    {
-      "id": "crystal_cave",
-      "name": "Crystal Cave",
-      "theme": "BOUNCE",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -3.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 3.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [],
-      "bouncePads": [
-        {
-          "x": 0.0,
-          "y": -1.7,
-          "width": 2.4,
-          "height": 0.35,
-          "launchVelocityY": 18.5,
-          "cooldownSeconds": 0.35
-        }
-      ],
-      "hazards": [],
-      "portals": [
-        {
-          "ax": -7.0,
-          "ay": 2.4,
-          "bx": 7.0,
-          "by": 2.4,
-          "radius": 0.85,
-          "cooldownSeconds": 1.1
-        }
-      ],
-      "directionalBlocks": []
-    },
-    {
-      "id": "rooftop_clash",
-      "name": "Rooftop Clash",
-      "theme": "CLASSIC",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -5.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 5.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        }
-      ],
-      "movingDocks": [],
-      "bouncePads": [],
-      "hazards": [
-        {
-          "kind": "LASER",
-          "x": 0.0,
-          "y": 4.0,
-          "width": 10.0,
-          "height": 0.32,
-          "cycleSeconds": 4.8,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
-          "damage": 14.0,
-          "knockbackX": 40.0,
-          "knockbackY": 40.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
-        }
-      ],
-      "portals": [],
-      "directionalBlocks": []
-    },
-    {
-      "id": "oasis_temple",
-      "name": "Oasis Temple",
-      "theme": "STEPS",
-      "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
-        "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
-      },
-      "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
-        "offsetY": 1.5
-      },
-      "spawnPoints": [
-        {
-          "x": -5.0,
-          "y": 0.2
-        },
-        {
-          "x": 5.0,
-          "y": 0.2
-        },
-        {
-          "x": -2.0,
-          "y": 2.8
-        },
-        {
-          "x": 2.0,
-          "y": 2.8
-        }
-      ],
-      "platforms": [
-        {
-          "x": 0.0,
-          "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
-          "restitution": 0.05,
-          "oneWay": false
-        },
-        {
-          "x": -4.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
-        },
-        {
-          "x": 4.5,
-          "y": 1.2,
-          "width": 5.0,
-          "height": 0.45,
-          "friction": 0.75,
-          "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         }
       ],
       "movingDocks": [],
       "bouncePads": [],
       "hazards": [],
-      "portals": [
-        {
-          "ax": -7.0,
-          "ay": 2.4,
-          "bx": 7.0,
-          "by": 2.4,
-          "radius": 0.85,
-          "cooldownSeconds": 1.1
-        }
-      ],
+      "portals": [],
       "directionalBlocks": [
         {
           "x": 0.0,
-          "y": 0.5,
-          "width": 2.6,
-          "height": 2.2,
+          "y": 1.2,
+          "width": 4.5,
+          "height": 4.5,
           "dirX": 0.0,
           "dirY": 1.0,
-          "force": 340.0
+          "force": 120.0
+        }
+      ],
+      "breakablePlatforms": [],
+      "rotatingBlades": [
+        {
+          "x": 0.0,
+          "y": 2.4,
+          "radius": 0.85,
+          "angularSpeedDeg": 200.0,
+          "damage": 14.0,
+          "knockback": 60.0,
+          "cooldownSeconds": 0.7
         }
       ]
     },
     {
-      "id": "neon_alley",
-      "name": "Neon Alley",
+      "id": "graveyard",
+      "name": "Graveyard",
       "theme": "HAZARD",
+      "musicTag": "spooky_theme",
       "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
+        "minX": -16.0,
+        "maxX": 16.0,
         "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
       },
       "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
         "offsetY": 1.5
       },
       "spawnPoints": [
         {
-          "x": -5.0,
+          "x": -7.2,
           "y": 0.2
         },
         {
-          "x": 5.0,
+          "x": 7.2,
           "y": 0.2
         },
         {
-          "x": -2.0,
-          "y": 2.8
+          "x": -3.2,
+          "y": 0.2
         },
         {
-          "x": 2.0,
-          "y": 2.8
+          "x": 3.2,
+          "y": 0.2
         }
       ],
       "platforms": [
         {
           "x": 0.0,
           "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": false
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": -3.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": 3.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         }
       ],
       "movingDocks": [],
       "bouncePads": [],
       "hazards": [
         {
-          "kind": "LASER",
+          "kind": "SPIKE",
           "x": 0.0,
-          "y": 4.0,
-          "width": 10.0,
-          "height": 0.32,
-          "cycleSeconds": 4.8,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
+          "y": -1.55,
+          "width": 3.2,
+          "height": 0.5,
+          "cycleSeconds": 4.2,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
           "damage": 14.0,
-          "knockbackX": 40.0,
-          "knockbackY": 40.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
+          "cooldownSeconds": 0.65
         }
       ],
       "portals": [
         {
-          "ax": -7.0,
-          "ay": 2.4,
-          "bx": 7.0,
-          "by": 2.4,
+          "ax": -7.5,
+          "ay": -0.5,
+          "bx": 7.5,
+          "by": 2.5,
           "radius": 0.85,
           "cooldownSeconds": 1.1
         }
       ],
-      "directionalBlocks": []
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
     },
     {
-      "id": "storm_peak",
-      "name": "Storm Peak",
-      "theme": "BOUNCE",
+      "id": "wild_west_town",
+      "name": "Wild West Town",
+      "theme": "CLASSIC",
+      "musicTag": "desert_theme",
       "bounds": {
-        "minX": -16.5,
-        "maxX": 16.5,
+        "minX": -16.0,
+        "maxX": 16.0,
         "minY": -10.0,
-        "maxY": 15.0,
-        "oobY": -7.8,
-        "wallThickness": 1.0
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
       },
       "camera": {
-        "minWidth": 27.0,
-        "minHeight": 15.5,
-        "maxWidth": 35.0,
-        "padding": 5.5,
-        "smoothSpeed": 6.0,
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
         "offsetY": 1.5
       },
       "spawnPoints": [
         {
-          "x": -5.0,
+          "x": -7.2,
           "y": 0.2
         },
         {
-          "x": 5.0,
+          "x": 7.2,
           "y": 0.2
         },
         {
-          "x": -2.0,
-          "y": 2.8
+          "x": -3.2,
+          "y": 0.2
         },
         {
-          "x": 2.0,
-          "y": 2.8
+          "x": 3.2,
+          "y": 0.2
         }
       ],
       "platforms": [
         {
           "x": 0.0,
           "y": -2.4,
-          "width": 17.5,
-          "height": 1.1,
-          "friction": 0.8,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": false
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": -5.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         },
         {
-          "x": 5.5,
-          "y": 1.2,
-          "width": 5.0,
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
           "height": 0.45,
-          "friction": 0.75,
+          "friction": 0.7,
           "restitution": 0.05,
-          "oneWay": true
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 3.4,
+          "width": 4.2,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
         }
       ],
       "movingDocks": [
         {
-          "startX": -2.0,
-          "startY": 3.2,
-          "endX": 2.0,
-          "endY": 3.2,
-          "width": 4.0,
-          "height": 0.5,
-          "speed": 1.5,
-          "friction": 0.9
+          "startX": -4.0,
+          "startY": 2.2,
+          "endX": 4.0,
+          "endY": 2.2,
+          "width": 3.8,
+          "height": 0.45,
+          "speed": 2.6,
+          "friction": 0.7
         }
       ],
+      "bouncePads": [],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [
+        {
+          "x": 0.0,
+          "y": 2.6,
+          "width": 4.0,
+          "height": 0.45,
+          "maxHp": 30.0,
+          "respawnSeconds": 4.0
+        }
+      ],
+      "rotatingBlades": []
+    },
+    {
+      "id": "castle_walls",
+      "name": "Castle Walls",
+      "theme": "STEPS",
+      "musicTag": "castle_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": [
+        {
+          "x": 0.0,
+          "y": 2.4,
+          "radius": 0.85,
+          "angularSpeedDeg": 200.0,
+          "damage": 14.0,
+          "knockback": 60.0,
+          "cooldownSeconds": 0.7
+        }
+      ]
+    },
+    {
+      "id": "moon_surface",
+      "name": "Moon Surface",
+      "theme": "BOUNCE",
+      "musicTag": "space_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.04,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "ICE",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
       "bouncePads": [
         {
           "x": 0.0,
           "y": -1.7,
           "width": 2.4,
           "height": 0.35,
-          "launchVelocityY": 18.5,
+          "launchVelocityY": 19.0,
           "cooldownSeconds": 0.35
         }
       ],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "train_roof",
+      "name": "Train Roof",
+      "theme": "DOCK",
+      "musicTag": "factory_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": -3.5
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 0.0,
+          "y": 3.4,
+          "width": 4.2,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [
+        {
+          "x": 0.0,
+          "y": 1.2,
+          "width": 4.5,
+          "height": 4.5,
+          "dirX": 0.0,
+          "dirY": 1.0,
+          "force": 120.0
+        }
+      ],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
+    },
+    {
+      "id": "toy_room",
+      "name": "Toy Room",
+      "theme": "CLASSIC",
+      "musicTag": "candy_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [
+        {
+          "x": 0.0,
+          "y": -1.7,
+          "width": 2.4,
+          "height": 0.35,
+          "launchVelocityY": 19.0,
+          "cooldownSeconds": 0.35
+        }
+      ],
+      "hazards": [],
+      "portals": [],
+      "directionalBlocks": [],
+      "breakablePlatforms": [
+        {
+          "x": 0.0,
+          "y": 2.6,
+          "width": 4.0,
+          "height": 0.45,
+          "maxHp": 30.0,
+          "respawnSeconds": 4.0
+        }
+      ],
+      "rotatingBlades": []
+    },
+    {
+      "id": "fossil_canyon",
+      "name": "Fossil Canyon",
+      "theme": "HAZARD",
+      "musicTag": "desert_theme",
+      "bounds": {
+        "minX": -16.0,
+        "maxX": 16.0,
+        "minY": -10.0,
+        "maxY": 14.0,
+        "oobY": -9.5,
+        "wallThickness": 1.5
+      },
+      "camera": {
+        "minWidth": 16.0,
+        "minHeight": 9.0,
+        "maxWidth": 30.0,
+        "padding": 4.5,
+        "smoothSpeed": 6.5,
+        "offsetY": 1.5
+      },
+      "spawnPoints": [
+        {
+          "x": -7.2,
+          "y": 0.2
+        },
+        {
+          "x": 7.2,
+          "y": 0.2
+        },
+        {
+          "x": -3.2,
+          "y": 0.2
+        },
+        {
+          "x": 3.2,
+          "y": 0.2
+        }
+      ],
+      "platforms": [
+        {
+          "x": 0.0,
+          "y": -2.4,
+          "width": 19.0,
+          "height": 1.2,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": false,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": -5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        },
+        {
+          "x": 5.6,
+          "y": 1.0,
+          "width": 4.8,
+          "height": 0.45,
+          "friction": 0.7,
+          "restitution": 0.05,
+          "oneWay": true,
+          "surface": "NORMAL",
+          "conveyorSpeed": 0.0
+        }
+      ],
+      "movingDocks": [],
+      "bouncePads": [],
       "hazards": [
         {
-          "kind": "LASER",
+          "kind": "SPIKE",
           "x": 0.0,
-          "y": 4.0,
-          "width": 10.0,
-          "height": 0.32,
-          "cycleSeconds": 4.8,
-          "telegraphSeconds": 0.8,
-          "activeSeconds": 1.2,
+          "y": -1.55,
+          "width": 3.2,
+          "height": 0.5,
+          "cycleSeconds": 4.2,
+          "telegraphSeconds": 0.9,
+          "activeSeconds": 1.1,
           "damage": 14.0,
-          "knockbackX": 40.0,
-          "knockbackY": 40.0,
-          "hitStunSeconds": 0.35,
-          "cooldownSeconds": 0.6
+          "knockbackX": 18.0,
+          "knockbackY": 28.0,
+          "hitStunSeconds": 0.3,
+          "cooldownSeconds": 0.65
         }
       ],
       "portals": [],
       "directionalBlocks": [
         {
           "x": 0.0,
-          "y": 0.5,
-          "width": 2.6,
-          "height": 2.2,
+          "y": 1.2,
+          "width": 4.5,
+          "height": 4.5,
           "dirX": 0.0,
           "dirY": 1.0,
-          "force": 340.0
+          "force": 120.0
         }
-      ]
+      ],
+      "breakablePlatforms": [],
+      "rotatingBlades": []
     }
   ]
 }

@@ -29,6 +29,7 @@ class HurtboxComponent(
     var armorReduction: Float = 0f
 ) {
     var hp: Float = maxHp
+    var lagHp: Float = maxHp
     var invulnerableTimer: Float = 0f
     var lastAttackerId: Int? = null
 
@@ -61,6 +62,7 @@ class HurtboxComponent(
 
     fun reset(newMaxHp: Float = maxHp) {
         hp = newMaxHp
+        lagHp = newMaxHp
         invulnerableTimer = 0f
         lastAttackerId = null
         isBlocking = false
@@ -70,6 +72,12 @@ class HurtboxComponent(
     }
 
     fun update(dt: Float) {
+        if (lagHp > hp) {
+            lagHp = (lagHp - (lagHp - hp) * (dt * 4.5f)).coerceAtLeast(hp)
+            if (lagHp - hp < 0.2f) lagHp = hp
+        } else {
+            lagHp = hp
+        }
         if (invulnerableTimer > 0f) {
             invulnerableTimer = (invulnerableTimer - dt).coerceAtLeast(0f)
         }

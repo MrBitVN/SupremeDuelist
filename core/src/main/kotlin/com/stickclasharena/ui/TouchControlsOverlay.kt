@@ -17,6 +17,7 @@ import com.stickclasharena.core.MatchPhase
 import com.stickclasharena.core.MatchStateMachine
 import com.stickclasharena.data.BalanceConfig
 import com.stickclasharena.data.CharacterDefinition
+import com.stickclasharena.data.MapDefinition
 import com.stickclasharena.modes.SurvivalMode
 import com.stickclasharena.modes.SurvivalState
 import kotlin.math.ceil
@@ -49,7 +50,8 @@ class TouchControlsOverlay(
     private val onShopNextChar: () -> Unit,
     private val onShopUnlockOrEquip: () -> Unit,
     private val onDoubleCoinsAd: () -> Unit,
-    private val onSurvivalReviveAd: () -> Unit
+    private val onSurvivalReviveAd: () -> Unit,
+    private val onSelectMapAndPlay: (Int) -> Unit = { _ -> onRestartMatch() }
 ) : InputAdapter() {
 
     private val camera = OrthographicCamera()
@@ -57,7 +59,45 @@ class TouchControlsOverlay(
     private val font = BitmapFont().apply { data.setScale(1.25f) }
     private val timerFont = BitmapFont().apply { data.setScale(2.0f) }
     private val bannerFont = BitmapFont().apply { data.setScale(2.4f) }
+    private val scoreFont = BitmapFont().apply { data.setScale(2.2f) }
     private val touchPoint = Vector3()
+
+    val matchHudView = MatchHudView()
+
+    // Debug frame-time ring buffer (120 frames, zero allocations)
+    private val frameTimesMs = FloatArray(120)
+    private var frameTimeHead = 0
+    var lastPhysicsStepMs = 0f
+    var lastDrawCalls = 0
+
+    // Floating +coin pool
+    private class CoinFloatSlot {
+        var active = false; var x = 0f; var y = 0f; var life = 0f; var text = ""
+    }
+    private val coinFloats = Array(8) { CoinFloatSlot() }
+
+    fun spawnFloatingCoin(amount: Int) {
+        val slot = coinFloats.firstOrNull { !it.active } ?: return
+        slot.active = true
+        slot.x = camera.viewportWidth * 0.5f - 30f * density
+        slot.y = camera.viewportHeight * 0.55f
+        slot.life = 1.1f
+        slot.text = "+$amount"
+    }
+
+    fun recordFrameTime(deltaSeconds: Float, physicsMs: Float, drawCalls: Int) {
+        matchHudView.update(deltaSeconds, currentPhase)
+        frameTimesMs[frameTimeHead] = (deltaSeconds * 1000f).coerceIn(0f, 50f)
+        frameTimeHead = (frameTimeHead + 1) % frameTimesMs.size
+        lastPhysicsStepMs = physicsMs
+        lastDrawCalls = drawCalls
+        for (cf in coinFloats) {
+            if (!cf.active) continue
+            cf.life -= deltaSeconds
+            cf.y += 42f * density * deltaSeconds
+            if (cf.life <= 0f) cf.active = false
+        }
+    }
 
     private var density = 1f
     private var safeLeft = 0f
@@ -140,6 +180,7 @@ class TouchControlsOverlay(
         safeBottom = Gdx.graphics.safeInsetBottom.toFloat()
 
         relayoutClusters()
+        matchHudView.resize(width, height, safeLeft, safeRight, safeTop, safeBottom)
 
         val pauseSize = 48f * density
         pauseBtn.set(width - safeRight - 14f * density - pauseSize, height - safeTop - 12f * density - pauseSize, pauseSize, pauseSize)
@@ -303,14 +344,22 @@ class TouchControlsOverlay(
         }
 
         if (currentPhase == MatchPhase.MATCH_END) {
-            if (!twoPlayerMode && !doubleCoinsClaimed && rewardAdBtn.contains(x, y)) { onDoubleCoinsAd(); return true }
-            if (rematchBtn.contains(x, y)) { onRestartMatch(); return true }
-            if (changeMapBtn.contains(x, y)) { onChangeMap(); return true }
-            if (menuBtn.contains(x, y)) { onOpenPreMatch(); return true }
+            if (!twoPlayerMode && !doubleCoinsClaimed && matchHudView.resultAdBtn.bounds.contains(x, y)) {
+                onDoubleCoinsAd(); return true
+            }
+            if (matchHudView.resultMenuBtn.bounds.contains(x, y)) {
+                onOpenPreMatch(); return true
+            }
+            for (i in 0 until 3) {
+                if (matchHudView.playButtons[i].bounds.contains(x, y) || matchHudView.cardRects[i].contains(x, y)) {
+                    onSelectMapAndPlay(i - 1) // -1 = prev, 0 = current, +1 = next
+                    return true
+                }
+            }
             return true
         }
 
-        if (pauseBtn.contains(x, y)) { onPause(); return true }
+        if (matchHudView.pauseBtnBounds.contains(x, y) || pauseBtn.contains(x, y)) { onPause(); return true }
         if (!survivalModeEnabled && !twoPlayerMode && diffBtn.contains(x, y)) { onCycleDifficulty(); return true }
         if (p1WpnBtn.contains(x, y)) { onCycleP1Weapon(); return true }
         if (!survivalModeEnabled && p2WpnBtn.contains(x, y)) { onCycleP2Weapon(); return true }
@@ -361,7 +410,16 @@ class TouchControlsOverlay(
         p2Color: Color,
         difficultyLabel: String,
         mapName: String,
-        coinsEarned: Int
+        coinsEarned: Int,
+        playerLevel: Int = 1,
+        playerCoins: Int = 0,
+        p1ScreenX: Float = camera.viewportWidth * 0.35f,
+        p1ScreenY: Float = camera.viewportHeight * 0.58f,
+        p2ScreenX: Float = camera.viewportWidth * 0.65f,
+        p2ScreenY: Float = camera.viewportHeight * 0.58f,
+        prevMap: MapDefinition? = null,
+        currMap: MapDefinition? = null,
+        nextMap: MapDefinition? = null
     ) {
         currentPhase = match.phase
         val w = camera.viewportWidth
@@ -386,29 +444,8 @@ class TouchControlsOverlay(
             p1Cluster.renderShapes(shapeRenderer, p1)
         }
 
-        // Top HUD HP Bars & BO3 Round Pips
-        val barW = 210f * density
-        val barH = 18f * density
+        val barY = h - safeTop - 16f * density - 18f * density
         val padL = safeLeft + 16f * density
-        val padR = pauseBtn.x - 14f * density
-        val barY = h - safeTop - 16f * density - barH
-
-        val barColor1 = if (colorSafeBarsEnabled) Color(0.12f, 0.53f, 0.90f, 1f) else p1Color
-        val barColor2 = if (colorSafeBarsEnabled) Color(0.98f, 0.55f, 0.0f, 1f) else p2Color
-        drawHpBar(shapeRenderer, padL, barY, barW, barH, p1Hurtbox, barColor1, false)
-        drawHpBar(shapeRenderer, padR - barW, barY, barW, barH, p2Hurtbox, barColor2, true)
-
-        drawRoundPips(shapeRenderer, padL + 10f * density, barY - 14f * density, match.bo3.p1Wins, match.bo3.roundsToWin, 1f)
-        drawRoundPips(shapeRenderer, padR - 10f * density, barY - 14f * density, match.bo3.p2Wins, match.bo3.roundsToWin, -1f)
-
-        shapeRenderer.color = Color(0.18f, 0.22f, 0.30f, 0.85f)
-        shapeRenderer.rect(pauseBtn.x, pauseBtn.y, pauseBtn.width, pauseBtn.height)
-
-        shapeRenderer.color = Color(0.14f, 0.17f, 0.24f, 0.82f)
-        if (!twoPlayerMode) shapeRenderer.rect(diffBtn.x, diffBtn.y, diffBtn.width, diffBtn.height)
-        listOf(p1WpnBtn, p2WpnBtn, mapBtn, debugBtn).forEach {
-            shapeRenderer.rect(it.x, it.y, it.width, it.height)
-        }
 
         if (match.phase == MatchPhase.PAUSED) {
             shapeRenderer.color = Color(0.03f, 0.04f, 0.06f, 0.72f)
@@ -416,43 +453,93 @@ class TouchControlsOverlay(
             UiPrimitives.drawCartoonButton(shapeRenderer, resumeBtn, Color(0.20f, 0.52f, 0.82f, 1f))
             UiPrimitives.drawCartoonButton(shapeRenderer, restartBtn, Color(0.28f, 0.34f, 0.44f, 1f))
             UiPrimitives.drawCartoonButton(shapeRenderer, quitBtn, Color(0.65f, 0.25f, 0.28f, 1f))
-        } else if (match.phase == MatchPhase.MATCH_END) {
-            shapeRenderer.color = Color(0.03f, 0.04f, 0.06f, 0.78f)
-            shapeRenderer.rect(0f, 0f, w, h)
-            UiPrimitives.drawCartoonButton(shapeRenderer, rematchBtn, Color(0.20f, 0.62f, 0.88f, 1f))
-            UiPrimitives.drawCartoonButton(shapeRenderer, changeMapBtn, Color(0.28f, 0.34f, 0.44f, 1f))
-            UiPrimitives.drawCartoonButton(shapeRenderer, menuBtn, Color(0.32f, 0.36f, 0.48f, 1f))
-            if (!twoPlayerMode && !doubleCoinsClaimed) {
-                UiPrimitives.drawCartoonButton(shapeRenderer, rewardAdBtn, Color(0.86f, 0.58f, 0.14f, 1f))
+        }
+        if (debugEnabled || showFpsEnabled) {
+            // Frame time graph + physics step + draw calls
+            val gx = padL
+            val gy = barY - 76f * density
+            val gw = 160f * density
+            val gh = 38f * density
+            shapeRenderer.color = Color(0.05f, 0.07f, 0.11f, 0.80f)
+            shapeRenderer.rect(gx, gy, gw, gh)
+            // 16.67ms 60fps reference line
+            shapeRenderer.color = Color(0.25f, 0.90f, 0.45f, 0.65f)
+            shapeRenderer.rect(gx, gy + (16.67f / 33.3f) * gh, gw, 1.5f)
+            val barStep = gw / frameTimesMs.size
+            for (i in frameTimesMs.indices) {
+                val ms = frameTimesMs[(frameTimeHead + i) % frameTimesMs.size]
+                val barH = ((ms / 33.3f) * gh).coerceIn(1f, gh)
+                shapeRenderer.color = if (ms <= 17.5f) Color(0.3f, 0.9f, 0.5f, 0.9f) else Color(1f, 0.35f, 0.3f, 0.9f)
+                shapeRenderer.rect(gx + i * barStep, gy, barStep.coerceAtLeast(1f), barH)
             }
         }
         shapeRenderer.end()
+
+        // Rebuilt HUD (pause top-left, colored round score top-center, Lv + coins top-right, floating HP bars)
+        matchHudView.renderHud(
+            sr = shapeRenderer,
+            camera = camera,
+            match = match,
+            p1Hurtbox = p1Hurtbox,
+            p2Hurtbox = p2Hurtbox,
+            p1BarX = p1ScreenX,
+            p1BarY = p1ScreenY,
+            p2BarX = p2ScreenX,
+            p2BarY = p2ScreenY,
+            level = playerLevel,
+            coins = playerCoins,
+            colorSafe = colorSafeBarsEnabled
+        )
+
+        if (match.phase == MatchPhase.MATCH_END && prevMap != null && currMap != null && nextMap != null) {
+            matchHudView.renderResultOverlay(
+                sr = shapeRenderer,
+                camera = camera,
+                match = match,
+                twoPlayerMode = twoPlayerMode,
+                coinsEarned = coinsEarned,
+                doubleCoinsClaimed = doubleCoinsClaimed,
+                prevMap = prevMap,
+                currMap = currMap,
+                nextMap = nextMap
+            )
+        }
 
         batch.projectionMatrix = camera.combined
         batch.begin()
         font.color = Color.WHITE
         p1Cluster.renderLabels(batch, font, p1, density)
         if (twoPlayerMode) p2Cluster.renderLabels(batch, font, p2, density)
-        font.draw(batch, "||", pauseBtn.x + pauseBtn.width * 0.38f, pauseBtn.y + pauseBtn.height * 0.62f)
-
-        val timerText = if (match.phase == MatchPhase.SUDDEN_DEATH) "SD" else ceil(match.roundTimerSeconds).toInt().toString()
-        timerFont.color = if (match.phase == MatchPhase.SUDDEN_DEATH) Color(1f, 0.3f, 0.3f, 1f) else Color.WHITE
-        timerFont.draw(batch, timerText, w * 0.5f - 16f * density, h - safeTop - 16f * density)
-
-        if (!twoPlayerMode) font.draw(batch, "AI: $difficultyLabel", diffBtn.x + 8f * density, diffBtn.y + 19f * density)
-        font.draw(batch, "P1: ${p1.weapon.definition.name}", p1WpnBtn.x + 6f * density, p1WpnBtn.y + 19f * density)
-        font.draw(batch, "P2: ${p2.weapon.definition.name}", p2WpnBtn.x + 6f * density, p2WpnBtn.y + 19f * density)
-        font.draw(batch, mapName, mapBtn.x + 8f * density, mapBtn.y + 19f * density)
-        font.draw(batch, "Debug", debugBtn.x + 12f * density, debugBtn.y + 19f * density)
 
         if (debugEnabled || showFpsEnabled) {
             font.color = Color(0.45f, 1f, 0.55f, 1f)
-            font.draw(batch, "FPS: ${Gdx.graphics.framesPerSecond}", padL, barY - 34f * density)
+            font.draw(
+                batch,
+                "FPS:${Gdx.graphics.framesPerSecond} Phys:${String.format("%.2f", lastPhysicsStepMs)}ms DC:$lastDrawCalls",
+                padL,
+                barY - 82f * density
+            )
+        }
+
+        // Floating +coin text
+        for (cf in coinFloats) {
+            if (!cf.active) continue
+            font.setColor(1f, 0.88f, 0.25f, (cf.life / 1.1f).coerceIn(0f, 1f))
+            font.draw(batch, cf.text, cf.x, cf.y)
         }
 
         match.bannerText?.let { banner ->
-            bannerFont.color = Color(1f, 0.9f, 0.25f, 1f)
-            bannerFont.draw(batch, banner, w * 0.5f - banner.length * 9f * density, h * 0.62f)
+            if (banner == "GO!" && match.fightBannerTimer > 0f) {
+                val p = 1f - (match.fightBannerTimer / match.fightBannerDuration).coerceIn(0f, 1f)
+                val bounceScale = (2.6f + kotlin.math.sin(p * kotlin.math.PI.toFloat()) * 1.4f)
+                bannerFont.data.setScale(bounceScale)
+                bannerFont.setColor(1f, 0.9f, 0.2f, (1f - p * 0.85f).coerceIn(0f, 1f))
+            } else {
+                bannerFont.data.setScale(2.4f)
+                bannerFont.color = Color(1f, 0.9f, 0.25f, 1f)
+            }
+            bannerFont.draw(batch, banner, w * 0.5f - banner.length * 10f * density, h * 0.62f)
+            bannerFont.data.setScale(2.4f)
         }
 
         if (match.phase == MatchPhase.PAUSED) {
@@ -462,26 +549,6 @@ class TouchControlsOverlay(
             font.draw(batch, "Resume", resumeBtn.x + 62f * density, resumeBtn.y + 30f * density)
             font.draw(batch, "Restart", restartBtn.x + 62f * density, restartBtn.y + 30f * density)
             font.draw(batch, "Menu", quitBtn.x + 70f * density, quitBtn.y + 30f * density)
-        } else if (match.phase == MatchPhase.MATCH_END) {
-            val p1Won = match.bo3.matchWinnerId == 1
-            val winTitle = if (twoPlayerMode) {
-                if (p1Won) "P1 WINS!" else "P2 WINS!"
-            } else {
-                if (p1Won) "YOU WIN!" else "YOU LOSE!"
-            }
-            bannerFont.color = if (p1Won) p1Color else p2Color
-            bannerFont.draw(batch, winTitle, w * 0.5f - 85f * density, h * 0.70f)
-            if (!twoPlayerMode) {
-                font.color = Color(1f, 0.88f, 0.3f, 1f)
-                font.draw(batch, "Coins Earned: +$coinsEarned", w * 0.5f - 75f * density, h * 0.55f)
-            }
-            font.color = Color.WHITE
-            font.draw(batch, "Rematch", rematchBtn.x + 40f * density, rematchBtn.y + 30f * density)
-            font.draw(batch, "Change Map", changeMapBtn.x + 28f * density, changeMapBtn.y + 30f * density)
-            font.draw(batch, "Menu", menuBtn.x + 50f * density, menuBtn.y + 30f * density)
-            if (!twoPlayerMode && !doubleCoinsClaimed) {
-                font.draw(batch, "2x Coins (Ad)", rewardAdBtn.x + 38f * density, rewardAdBtn.y + 26f * density)
-            }
         }
 
         batch.end()
@@ -738,8 +805,15 @@ class TouchControlsOverlay(
     }
 
     private fun drawHpBar(sr: ShapeRenderer, x: Float, y: Float, w: Float, h: Float, hurtbox: HurtboxComponent, fillColor: Color, alignRight: Boolean) {
-        sr.color = Color(0.15f, 0.16f, 0.22f, 0.9f)
+        sr.color = Color(0.10f, 0.12f, 0.18f, 0.92f)
         sr.rect(x, y, w, h)
+        // White damage-lag bar draining behind the active HP bar
+        val lagRatio = (hurtbox.lagHp / hurtbox.maxHp).coerceIn(0f, 1f)
+        val lagW = w * lagRatio
+        val lagX = if (alignRight) x + (w - lagW) else x
+        sr.color = Color(0.96f, 0.96f, 0.98f, 0.9f)
+        sr.rect(lagX, y, lagW, h)
+
         val ratio = (hurtbox.hp / hurtbox.maxHp).coerceIn(0f, 1f)
         val fillW = w * ratio
         val fillX = if (alignRight) x + (w - fillW) else x
@@ -748,9 +822,11 @@ class TouchControlsOverlay(
     }
 
     fun dispose() {
+        matchHudView.dispose()
         batch.dispose()
         font.dispose()
         timerFont.dispose()
         bannerFont.dispose()
+        scoreFont.dispose()
     }
 }

@@ -22,6 +22,11 @@
     <string>1</string>
     <key>UIRequiresFullScreen</key>
     <true/>
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIColorName</key>
+        <string></string>
+    </dict>
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationLandscapeLeft</string>
@@ -34,5 +39,7 @@
     </array>
     <key>NSUserTrackingUsageDescription</key>
     <string>Used only to deliver age-appropriate ads if enabled.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Used to host and join local WiFi multiplayer matches with nearby players.</string>
 </dict>
 </plist>

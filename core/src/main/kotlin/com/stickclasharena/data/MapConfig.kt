@@ -16,7 +16,29 @@ data class MapDefinition(
     val bouncePads: List<BouncePadConfig>,
     val hazards: List<HazardConfig>,
     val portals: List<PortalPairConfig> = emptyList(),
-    val directionalBlocks: List<DirectionalBlockConfig> = emptyList()
+    val directionalBlocks: List<DirectionalBlockConfig> = emptyList(),
+    val breakablePlatforms: List<BreakablePlatformConfig> = emptyList(),
+    val rotatingBlades: List<RotatingBladeConfig> = emptyList(),
+    val musicTag: String = "battle_theme"
+)
+
+data class BreakablePlatformConfig(
+    val x: Float,
+    val y: Float,
+    val width: Float,
+    val height: Float,
+    val maxHp: Float = 30f,
+    val respawnSeconds: Float = 4.0f
+)
+
+data class RotatingBladeConfig(
+    val x: Float,
+    val y: Float,
+    val radius: Float = 0.85f,
+    val angularSpeedDeg: Float = 180f,
+    val damage: Float = 14f,
+    val knockback: Float = 65f,
+    val cooldownSeconds: Float = 0.7f
 )
 
 data class PortalPairConfig(
@@ -68,7 +90,9 @@ data class PlatformConfig(
     val height: Float,
     val friction: Float,
     val restitution: Float,
-    val oneWay: Boolean
+    val oneWay: Boolean,
+    val surface: String = "NORMAL",
+    val conveyorSpeed: Float = 0f
 )
 
 data class MovingDockConfig(

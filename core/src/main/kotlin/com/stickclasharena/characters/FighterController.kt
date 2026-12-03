@@ -36,6 +36,17 @@ class FighterController(
     val jumpMultiplier: Float get() = character?.stats?.jumpMultiplier ?: 1f
 
     var isGrounded: Boolean = false
+    private var wasGrounded: Boolean = false
+    var animTime: Float = 0f
+        private set
+    var squashTimer: Float = 0f
+        private set
+    var impactFlashTimer: Float = 0f
+        private set
+    var attackAnimTimer: Float = 0f
+        private set
+    var justLanded: Boolean = false
+    var justDashed: Boolean = false
     private var coyoteTimer: Float = 0f
     private var jumpsRemaining: Int = if (balance.movement.doubleJumpEnabled) 2 else 1
 
@@ -46,6 +57,17 @@ class FighterController(
 
     var attackCooldownTimer: Float = 0f
         private set
+    var slowTimer: Float = 0f
+        private set
+    var slowMultiplier: Float = 1f
+        private set
+    var reflectProjectiles: Boolean = false
+    var warpPortalCooldown: Float = 0f
+
+    fun applySlow(factor: Float, duration: Float) {
+        slowMultiplier = factor.coerceIn(0.25f, 1f)
+        slowTimer = kotlin.math.max(slowTimer, duration)
+    }
 
     private var pendingJump = false
     private var pendingDash = false
@@ -59,16 +81,38 @@ class FighterController(
         if (input.attackPressed) pendingAttack = true
     }
 
+    fun triggerImpactFlash(duration: Float = 0.09f) {
+        impactFlashTimer = duration
+    }
+
     fun updateFixed(dt: Float, groundedNow: Boolean, weaponCtx: WeaponContext) {
         rig.updateTimers(dt)
         hurtbox.update(dt)
         hurtbox.facingDir = facingDir
+        animTime += dt
 
+        if (squashTimer > 0f) squashTimer = (squashTimer - dt).coerceAtLeast(0f)
+        if (impactFlashTimer > 0f) impactFlashTimer = (impactFlashTimer - dt).coerceAtLeast(0f)
+        if (attackAnimTimer > 0f) attackAnimTimer = (attackAnimTimer - dt).coerceAtLeast(0f)
         if (dashCooldownTimer > 0f) dashCooldownTimer = (dashCooldownTimer - dt).coerceAtLeast(0f)
         if (dashTimer > 0f) dashTimer = (dashTimer - dt).coerceAtLeast(0f)
         if (attackCooldownTimer > 0f) attackCooldownTimer = (attackCooldownTimer - dt).coerceAtLeast(0f)
+        if (warpPortalCooldown > 0f) warpPortalCooldown = (warpPortalCooldown - dt).coerceAtLeast(0f)
+        if (slowTimer > 0f) {
+            slowTimer = (slowTimer - dt).coerceAtLeast(0f)
+            if (slowTimer == 0f) slowMultiplier = 1f
+        }
 
+        justLanded = !wasGrounded && groundedNow && rig.torso.linearVelocity.y < -2.2f
+        if (justLanded) {
+            squashTimer = 0.16f
+        }
+        wasGrounded = groundedNow
         isGrounded = groundedNow
+
+        // Blend between procedural skeleton (0f) and full limp ragdoll (1f)
+        val targetBlend = if (rig.state == RagdollState.ALIVE) 0f else 1f
+        rig.ragdollBlend += (targetBlend - rig.ragdollBlend) * (dt * 9f).coerceIn(0f, 1f)
         if (groundedNow) {
             coyoteTimer = balance.movement.coyoteTimeSeconds
             jumpsRemaining = if (balance.movement.doubleJumpEnabled) 2 else 1
@@ -96,6 +140,7 @@ class FighterController(
         weapon.onUpdate(weaponCtx, dt, input)
         if (pendingAttack) {
             pendingAttack = false
+            attackAnimTimer = 0.22f
             weapon.onAttack(weaponCtx, input)
         }
     }
@@ -108,7 +153,7 @@ class FighterController(
         }
 
         val move = input.moveX
-        val targetVx = move * balance.movement.moveSpeed * speedMultiplier + if (groundedNow) rig.groundVelocityX else 0f
+        val targetVx = move * balance.movement.moveSpeed * speedMultiplier * slowMultiplier + if (groundedNow) rig.groundVelocityX else 0f
         val currentVx = rig.torso.linearVelocity.x
         val control = if (groundedNow) 1f else balance.movement.airControlMultiplier
         val forceX = (targetVx - currentVx) * balance.movement.moveAcceleration * control
@@ -161,6 +206,7 @@ class FighterController(
         dashTimer = balance.movement.dashDuration
         dashCooldownTimer = balance.movement.dashCooldown
         hurtbox.invulnerableTimer = balance.movement.dashInvulnerabilitySeconds
+        justDashed = true
     }
 
     fun resetTimers() {
@@ -169,6 +215,10 @@ class FighterController(
         dashCooldownTimer = 0f
         dashTimer = 0f
         attackCooldownTimer = 0f
+        slowTimer = 0f
+        slowMultiplier = 1f
+        reflectProjectiles = false
+        warpPortalCooldown = 0f
         pendingJump = false
         pendingDash = false
         pendingAttack = false

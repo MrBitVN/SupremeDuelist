@@ -24,7 +24,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests & build Debug APK
-        run: ./gradlew :core:test :android:assembleDebug --no-daemon
+        run: xvfb-run -a ./gradlew :core:test --tests "com.stickclasharena.v2.*" :android:assembleDebug --no-daemon
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4

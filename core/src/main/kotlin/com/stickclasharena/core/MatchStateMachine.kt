@@ -55,7 +55,9 @@ class MatchStateMachine(private val config: CombatConfig) {
     var roundTimerSeconds: Float = config.roundDurationSeconds.toFloat()
         private set
     private var stateTimer: Float = config.introCountdownSeconds
-    private var fightBannerTimer: Float = 0f
+    var fightBannerTimer: Float = 0f
+        private set
+    val fightBannerDuration: Float get() = config.introFightBannerSeconds
 
     var lastRoundWinnerId: Int? = null
         private set
@@ -71,7 +73,7 @@ class MatchStateMachine(private val config: CombatConfig) {
     val bannerText: String?
         get() = when (phase) {
             MatchPhase.INTRO -> ceil(stateTimer).toInt().coerceAtLeast(1).toString()
-            MatchPhase.ROUND -> if (fightBannerTimer > 0f) "FIGHT!" else null
+            MatchPhase.ROUND -> if (fightBannerTimer > 0f) "GO!" else null
             MatchPhase.SUDDEN_DEATH -> "SUDDEN DEATH!"
             MatchPhase.ROUND_END -> when (lastRoundWinnerId) {
                 1 -> "P1 WINS ROUND!"

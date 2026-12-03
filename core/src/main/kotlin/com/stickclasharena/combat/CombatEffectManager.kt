@@ -104,6 +104,23 @@ class CombatEffectManager {
         }
     }
 
+    fun addDust(x: Float, y: Float, dirX: Float = 0f) {
+        var spawned = 0
+        for (slot in sparks) {
+            if (slot.active) continue
+            slot.active = true
+            slot.x = x + MathUtils.random(-0.25f, 0.25f)
+            slot.y = y + MathUtils.random(0f, 0.12f)
+            slot.vx = -dirX * MathUtils.random(1.5f, 4.0f) + MathUtils.random(-1.2f, 1.2f)
+            slot.vy = MathUtils.random(0.8f, 2.4f)
+            slot.color.set(0.85f, 0.88f, 0.94f, 0.75f)
+            slot.life = 0.28f
+            slot.maxLife = 0.28f
+            spawned++
+            if (spawned >= 5) break
+        }
+    }
+
     fun addLightningBolt(
         x1: Float, y1: Float, x2: Float, y2: Float,
         segments: Int, color: Color, duration: Float

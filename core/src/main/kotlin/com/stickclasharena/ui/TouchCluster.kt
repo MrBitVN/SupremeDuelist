@@ -72,28 +72,20 @@ class TouchCluster(
 
         if (!mirrored) {
             joyCenter.set(regionLeft + marginX + joyBaseRadius, bottomY + marginY + joyBaseRadius)
-            dashCenter.set(
-                joyCenter.x + joyBaseRadius + controls.dashButtonOffsetXFromJoystickDp * s * 0.65f,
-                joyCenter.y - joyBaseRadius * 0.2f
-            )
-            attackCenter.set(regionRight - marginX - attackRadius, bottomY + marginY + attackRadius)
-            jumpCenter.set(
-                attackCenter.x - attackRadius - controls.jumpButtonOffsetXFromAttackDp * s * 0.65f,
-                attackCenter.y + controls.jumpButtonOffsetYFromAttackDp * s
-            )
+            attackCenter.set(regionRight - marginX - attackRadius * 1.15f, bottomY + marginY + attackRadius * 0.95f)
+            abilityCenterSet(attackCenter, s, -1f)
         } else {
             joyCenter.set(regionRight - marginX - joyBaseRadius, bottomY + marginY + joyBaseRadius)
-            dashCenter.set(
-                joyCenter.x - joyBaseRadius - controls.dashButtonOffsetXFromJoystickDp * s * 0.65f,
-                joyCenter.y - joyBaseRadius * 0.2f
-            )
-            attackCenter.set(regionLeft + marginX + attackRadius, bottomY + marginY + attackRadius)
-            jumpCenter.set(
-                attackCenter.x + attackRadius + controls.jumpButtonOffsetXFromAttackDp * s * 0.65f,
-                attackCenter.y + controls.jumpButtonOffsetYFromAttackDp * s
-            )
+            attackCenter.set(regionLeft + marginX + attackRadius * 1.15f, bottomY + marginY + attackRadius * 0.95f)
+            abilityCenterSet(attackCenter, s, 1f)
         }
         joyKnob.set(joyCenter)
+    }
+
+    private fun abilityCenterSet(atk: Vector2, s: Float, sideDir: Float) {
+        // Arc of 3 buttons: Ability (upper-inner), Jump/Dash (upper-outer), Weapon Attack (bottom)
+        dashCenter.set(atk.x + sideDir * (attackRadius + dashRadius * 1.35f), atk.y + attackRadius * 0.95f)
+        jumpCenter.set(atk.x + sideDir * (dashRadius * 0.15f), atk.y + attackRadius + jumpRadius * 1.25f)
     }
 
     fun onTouchDown(x: Float, y: Float, pointer: Int): Boolean {
@@ -182,29 +174,93 @@ class TouchCluster(
     }
 
     fun renderShapes(sr: ShapeRenderer, fighter: FighterController) {
-        val a = opacity.coerceIn(0.2f, 1f)
-        sr.color = Color(0.18f, 0.22f, 0.30f, a * 0.6f)
-        sr.circle(joyCenter.x, joyCenter.y, joyBaseRadius, 28)
-        sr.color = Color(accentColor.r, accentColor.g, accentColor.b, a)
-        sr.circle(joyKnob.x, joyKnob.y, joyKnobRadius, 22)
+        val a = opacity.coerceIn(0.25f, 1f)
 
+        // Translucent blue joystick ring + 4 arrow marks + thumb knob
+        sr.color = Color(0.10f, 0.45f, 0.85f, a * 0.55f)
+        sr.circle(joyCenter.x, joyCenter.y, joyBaseRadius, 32)
+        sr.color = Color(0.22f, 0.64f, 0.98f, a * 0.72f)
+        sr.circle(joyCenter.x, joyCenter.y, joyBaseRadius * 0.86f, 32)
+
+        // 4 directional arrow triangles
+        val ar = joyBaseRadius * 0.68f
+        val asz = joyBaseRadius * 0.16f
+        sr.color = Color(0.08f, 0.28f, 0.55f, a * 0.85f)
+        sr.triangle(joyCenter.x, joyCenter.y + ar + asz, joyCenter.x - asz, joyCenter.y + ar - asz * 0.4f, joyCenter.x + asz, joyCenter.y + ar - asz * 0.4f)
+        sr.triangle(joyCenter.x, joyCenter.y - ar - asz, joyCenter.x - asz, joyCenter.y - ar + asz * 0.4f, joyCenter.x + asz, joyCenter.y - ar + asz * 0.4f)
+        sr.triangle(joyCenter.x - ar - asz, joyCenter.y, joyCenter.x - ar + asz * 0.4f, joyCenter.y + asz, joyCenter.x - ar + asz * 0.4f, joyCenter.y - asz)
+        sr.triangle(joyCenter.x + ar + asz, joyCenter.y, joyCenter.x + ar - asz * 0.4f, joyCenter.y + asz, joyCenter.x + ar - asz * 0.4f, joyCenter.y - asz)
+
+        // Thumb knob
+        sr.color = Color(0.08f, 0.42f, 0.86f, a * 0.95f)
+        sr.circle(joyKnob.x, joyKnob.y, joyKnobRadius, 24)
+        sr.color = Color(0.32f, 0.74f, 1.0f, a * 0.75f)
+        sr.circle(joyKnob.x, joyKnob.y + joyKnobRadius * 0.14f, joyKnobRadius * 0.72f, 20)
+
+        // Three round gradient buttons: Ability, Jump/Dash, Weapon Attack
         val dashReady = fighter.dashCooldownTimer <= 0f
-        sr.color = if (dashReady) Color(0.20f, 0.72f, 1.0f, a * 0.9f) else Color(0.25f, 0.28f, 0.34f, a * 0.7f)
-        sr.circle(dashCenter.x, dashCenter.y, dashRadius, 24)
+        drawRoundActionButton(sr, dashCenter, dashRadius, dashPointer != -1, a, ready = dashReady)
+        drawRoundActionButton(sr, jumpCenter, jumpRadius, jumpPointer != -1, a, ready = true)
+        drawRoundActionButton(sr, attackCenter, attackRadius, attackPointer != -1, a, ready = true)
 
-        sr.color = if (jumpPointer != -1) Color(0.45f, 0.95f, 0.55f, 0.95f) else Color(0.28f, 0.82f, 0.45f, a * 0.9f)
-        sr.circle(jumpCenter.x, jumpCenter.y, jumpRadius, 24)
+        // White icons inside the 3 buttons
+        drawAbilityIcon(sr, dashCenter.x, dashCenter.y, dashRadius * 0.52f)
+        drawJumpIcon(sr, jumpCenter.x, jumpCenter.y, jumpRadius * 0.52f)
+        drawAttackIcon(sr, attackCenter.x, attackCenter.y, attackRadius * 0.54f)
+    }
 
-        sr.color = if (attackPointer != -1) Color(1.0f, 0.48f, 0.32f, 0.95f) else Color(0.95f, 0.32f, 0.26f, a * 0.95f)
-        sr.circle(attackCenter.x, attackCenter.y, attackRadius, 28)
+    private fun drawRoundActionButton(
+        sr: ShapeRenderer,
+        center: Vector2,
+        baseR: Float,
+        pressed: Boolean,
+        alpha: Float,
+        ready: Boolean
+    ) {
+        val scale = if (pressed) 1.12f else 1.0f
+        val r = baseR * scale
+        if (pressed) {
+            sr.color = Color(0.45f, 0.85f, 1f, 0.35f)
+            sr.circle(center.x, center.y, r * 1.24f, 28)
+        }
+        // Outer ring
+        sr.color = if (ready) Color(0.12f, 0.48f, 0.88f, alpha * 0.85f) else Color(0.22f, 0.28f, 0.38f, alpha * 0.65f)
+        sr.circle(center.x, center.y, r, 28)
+        // Inner gradient-like highlight
+        sr.color = if (ready) Color(0.24f, 0.68f, 0.98f, alpha * 0.75f) else Color(0.30f, 0.36f, 0.46f, alpha * 0.55f)
+        sr.circle(center.x, center.y + r * 0.08f, r * 0.82f, 24)
+    }
+
+    private fun drawAbilityIcon(sr: ShapeRenderer, cx: Float, cy: Float, s: Float) {
+        sr.color = Color.WHITE
+        sr.circle(cx, cy + s * 0.42f, s * 0.24f, 12)
+        sr.rectLine(cx, cy + s * 0.20f, cx, cy - s * 0.25f, s * 0.16f)
+        sr.rectLine(cx - s * 0.38f, cy + s * 0.05f, cx + s * 0.38f, cy + s * 0.05f, s * 0.14f)
+        sr.rectLine(cx, cy - s * 0.25f, cx - s * 0.30f, cy - s * 0.65f, s * 0.15f)
+        sr.rectLine(cx, cy - s * 0.25f, cx + s * 0.30f, cy - s * 0.65f, s * 0.15f)
+    }
+
+    private fun drawJumpIcon(sr: ShapeRenderer, cx: Float, cy: Float, s: Float) {
+        sr.color = Color.WHITE
+        sr.circle(cx + s * 0.15f, cy + s * 0.48f, s * 0.22f, 12)
+        sr.rectLine(cx + s * 0.05f, cy + s * 0.25f, cx - s * 0.10f, cy - s * 0.20f, s * 0.16f)
+        sr.rectLine(cx + s * 0.05f, cy + s * 0.12f, cx + s * 0.48f, cy + s * 0.36f, s * 0.14f)
+        sr.rectLine(cx - s * 0.10f, cy - s * 0.20f, cx - s * 0.46f, cy - s * 0.55f, s * 0.15f)
+        sr.rectLine(cx - s * 0.10f, cy - s * 0.20f, cx + s * 0.32f, cy - s * 0.52f, s * 0.15f)
+    }
+
+    private fun drawAttackIcon(sr: ShapeRenderer, cx: Float, cy: Float, s: Float) {
+        sr.color = Color.WHITE
+        // Sword blade + crossguard + hilt
+        sr.rectLine(cx - s * 0.55f, cy - s * 0.55f, cx + s * 0.62f, cy + s * 0.62f, s * 0.24f)
+        sr.rectLine(cx - s * 0.48f, cy - s * 0.02f, cx - s * 0.02f, cy - s * 0.48f, s * 0.18f)
     }
 
     fun renderLabels(batch: SpriteBatch, font: BitmapFont, fighter: FighterController, density: Float) {
-        val dashReady = fighter.dashCooldownTimer <= 0f
-        val dashTxt = if (dashReady) "DASH" else String.format("%.1f", fighter.dashCooldownTimer)
-        font.draw(batch, dashTxt, dashCenter.x - 16f * density, dashCenter.y + 5f * density)
-        font.draw(batch, "JMP", jumpCenter.x - 14f * density, jumpCenter.y + 5f * density)
-        font.draw(batch, "ATK", attackCenter.x - 14f * density, attackCenter.y + 5f * density)
+        // White icons replace text labels on the 3 round buttons; only show cooldown if Ability is cooling down
+        if (fighter.dashCooldownTimer > 0f) {
+            font.draw(batch, String.format("%.1f", fighter.dashCooldownTimer), dashCenter.x - 10f * density, dashCenter.y + 5f * density)
+        }
     }
 
     private fun updateJoystick(x: Float, y: Float) {
