@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 struct StickClashArenaApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var router = AppRouter()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -26,6 +27,23 @@ struct StickClashArenaApp: App {
                 .environmentObject(router)
                 .preferredColorScheme(.dark)
                 .statusBarHidden(true)
+                .onChange(of: scenePhase) { newPhase in
+                    if newPhase == .active {
+                        enforceLandscape()
+                    }
+                }
+        }
+    }
+
+    private func enforceLandscape() {
+        AppDelegate.orientationLock = .landscape
+        for scene in UIApplication.shared.connectedScenes {
+            if let windowScene = scene as? UIWindowScene {
+                if #available(iOS 16.0, *) {
+                    windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+                }
+                windowScene.windows.first?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            }
         }
     }
 }
@@ -48,18 +66,22 @@ struct RootRouterView: View {
         }
         .animation(.easeOut(duration: DesignTokens.Motion.transitionSeconds), value: router.screen)
         .onAppear {
-            enforceLandscape()
+            requestLandscapeDelayed()
         }
     }
 
-    private func enforceLandscape() {
+    private func requestLandscapeDelayed() {
         AppDelegate.orientationLock = .landscape
-        for scene in UIApplication.shared.connectedScenes {
-            if let windowScene = scene as? UIWindowScene {
-                if #available(iOS 16.0, *) {
-                    windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+        for delay in [0.0, 0.15, 0.45] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                for scene in UIApplication.shared.connectedScenes {
+                    if let windowScene = scene as? UIWindowScene {
+                        if #available(iOS 16.0, *) {
+                            windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+                        }
+                        windowScene.windows.first?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                    }
                 }
-                windowScene.windows.first?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
             }
         }
     }
