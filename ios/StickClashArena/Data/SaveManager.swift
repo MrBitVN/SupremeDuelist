@@ -1,5 +1,6 @@
 // Mirrors: core/src/main/kotlin/com/stickclasharena/data/SaveManager.kt
 
+import Combine
 import Foundation
 
 final class SaveManager: ObservableObject {

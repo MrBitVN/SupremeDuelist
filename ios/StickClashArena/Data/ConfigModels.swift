@@ -1,5 +1,6 @@
 // Mirrors: core/src/main/kotlin/com/stickclasharena/data/*Config.kt & ConfigLoader.kt
 
+import Combine
 import Foundation
 
 struct BalanceRoot: Codable {
