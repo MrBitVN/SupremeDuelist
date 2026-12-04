@@ -134,7 +134,8 @@ class MatchHudView {
         p2BarY: Float,
         level: Int,
         coins: Int,
-        colorSafe: Boolean
+        colorSafe: Boolean,
+        showHealthBars: Boolean = true
     ) {
         val currentAssets = assets ?: DesignAssets(relScale).also { assets = it }
         val p1BarColor = if (colorSafe) Color(0.12f, 0.53f, 0.90f, 1f) else DesignTokens.Colors.tileGreen
@@ -150,8 +151,10 @@ class MatchHudView {
         sr.projectionMatrix = camera.combined
         sr.begin(ShapeRenderer.ShapeType.Filled)
         drawPauseButton(sr)
-        drawFloatingHpBar(sr, p1Bx, p1By, barW, barH, p1Hurtbox, p1BarColor)
-        drawFloatingHpBar(sr, p2Bx, p2By, barW, barH, p2Hurtbox, p2BarColor)
+        if (showHealthBars) {
+            drawFloatingHpBar(sr, p1Bx, p1By, barW, barH, p1Hurtbox, p1BarColor)
+            drawFloatingHpBar(sr, p2Bx, p2By, barW, barH, p2Hurtbox, p2BarColor)
+        }
         sr.end()
 
         batch.projectionMatrix = camera.combined
@@ -189,8 +192,10 @@ class MatchHudView {
         }
 
         // Floating HP numbers inside each bar
-        BigOutlinedText.drawCentered(batch, currentAssets.fonts.small, "${p1Hurtbox.hp.toInt()}", p1Bx, p1By, barW, barH)
-        BigOutlinedText.drawCentered(batch, currentAssets.fonts.small, "${p2Hurtbox.hp.toInt()}", p2Bx, p2By, barW, barH)
+        if (showHealthBars) {
+            BigOutlinedText.drawCentered(batch, currentAssets.fonts.small, "${p1Hurtbox.hp.toInt()}", p1Bx, p1By, barW, barH)
+            BigOutlinedText.drawCentered(batch, currentAssets.fonts.small, "${p2Hurtbox.hp.toInt()}", p2Bx, p2By, barW, barH)
+        }
 
         batch.end()
     }

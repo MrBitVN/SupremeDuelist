@@ -33,7 +33,9 @@ enum class SportsKind {
  */
 class SportsMode(
     var kind: SportsKind = SportsKind.FOOTBALL,
-    var unarmedOnly: Boolean = true
+    var unarmedOnly: Boolean = true,
+    var matchDurationSeconds: Float = 90f,
+    var targetScore: Int = 0
 ) {
     var ball: Body? = null
         private set
@@ -105,7 +107,7 @@ class SportsMode(
         destroyBall(world)
         p1Score = 0
         p2Score = 0
-        timerSeconds = 90f
+        timerSeconds = matchDurationSeconds
         shotClockSeconds = 24f
         isFinished = false
         carrierId = null
@@ -150,7 +152,7 @@ class SportsMode(
     ) {
         if (isFinished) return
         timerSeconds = (timerSeconds - dt).coerceAtLeast(0f)
-        if (timerSeconds <= 0f) {
+        if (timerSeconds <= 0f || (targetScore > 0 && (p1Score >= targetScore || p2Score >= targetScore))) {
             isFinished = true
             return
         }

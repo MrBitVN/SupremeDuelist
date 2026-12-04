@@ -122,7 +122,9 @@ class MatchSetupView(
     val mapNextArrowBounds = Rectangle()
 
     val handToggleBounds = Rectangle()
+    val healthBarToggleBounds = Rectangle()
     val sportsWeaponsBounds = Rectangle()
+    val sportsDurationBounds = Rectangle()
     val wifiButtonBounds = Rectangle()
     val goButton = GameButton(Rectangle(), "GO!", DesignTokens.Colors.tileYellow)
 
@@ -228,16 +230,29 @@ class MatchSetupView(
             handW,
             handH
         )
+        val hbW = usableW * 0.148f
+        healthBarToggleBounds.set(
+            safeL + usableW * 0.5f - hbW * 0.5f,
+            safeB + usableH * 0.305f,
+            hbW,
+            handH
+        )
         sportsWeaponsBounds.set(
             safeL + usableW * 0.5f - usableW * 0.085f,
-            safeB + usableH * 0.305f,
+            safeB + usableH * 0.382f,
+            usableW * 0.170f,
+            handH
+        )
+        sportsDurationBounds.set(
+            safeL + usableW * 0.5f - usableW * 0.085f,
+            safeB + usableH * 0.456f,
             usableW * 0.170f,
             handH
         )
         val wifiW = usableW * 0.220f
         wifiButtonBounds.set(
             safeL + usableW * 0.5f - wifiW * 0.5f,
-            safeB + usableH * 0.305f,
+            safeB + usableH * 0.382f,
             wifiW,
             handH * 1.06f
         )
@@ -296,9 +311,28 @@ class MatchSetupView(
             onToggleHandedness()
             return true
         }
+        if (healthBarToggleBounds.contains(x, y)) {
+            saveManager.setShowHealthBars(!saveManager.isShowHealthBars())
+            return true
+        }
         val isSports = mode == GameModeType.FOOTBALL || mode == GameModeType.BASKETBALL
         if (isSports && sportsWeaponsBounds.contains(x, y)) {
             onToggleSportsUnarmed()
+            return true
+        }
+        if (isSports && sportsDurationBounds.contains(x, y)) {
+            val nextDur = when (saveManager.getSportsDurationSeconds()) {
+                60 -> 90
+                90 -> 120
+                else -> 60
+            }
+            val nextScore = when (nextDur) {
+                60 -> 3
+                90 -> 5
+                else -> 7
+            }
+            saveManager.setSportsDurationSeconds(nextDur)
+            saveManager.setSportsTargetScore(nextScore)
             return true
         }
         val isMultiLocal = mode == GameModeType.TWO_PLAYER_LOCAL ||
@@ -433,11 +467,22 @@ class MatchSetupView(
 
         drawMapCardShapes(sr, map)
         drawHandToggleShapes(sr)
+        // Health Bar:on / off pill (matches reference screenshot 2)
+        sr.color = DesignTokens.Colors.navyOutline
+        UiPrimitives.drawRoundedRect(sr, healthBarToggleBounds.x - 2f, healthBarToggleBounds.y - 2f, healthBarToggleBounds.width + 4f, healthBarToggleBounds.height + 4f, healthBarToggleBounds.height * 0.5f)
+        sr.color = if (saveManager.isShowHealthBars()) DesignTokens.Colors.tileRed else DesignTokens.Colors.tileSlate
+        UiPrimitives.drawRoundedRect(sr, healthBarToggleBounds.x, healthBarToggleBounds.y, healthBarToggleBounds.width, healthBarToggleBounds.height, healthBarToggleBounds.height * 0.45f)
+
         if (isSports) {
             sr.color = DesignTokens.Colors.navyOutline
             UiPrimitives.drawRoundedRect(sr, sportsWeaponsBounds.x - 2f, sportsWeaponsBounds.y - 2f, sportsWeaponsBounds.width + 4f, sportsWeaponsBounds.height + 4f, sportsWeaponsBounds.height * 0.5f)
             sr.color = if (sportsUnarmedProvider()) DesignTokens.Colors.tileSlate else DesignTokens.Colors.tileGreen
             UiPrimitives.drawRoundedRect(sr, sportsWeaponsBounds.x, sportsWeaponsBounds.y, sportsWeaponsBounds.width, sportsWeaponsBounds.height, sportsWeaponsBounds.height * 0.45f)
+
+            sr.color = DesignTokens.Colors.navyOutline
+            UiPrimitives.drawRoundedRect(sr, sportsDurationBounds.x - 2f, sportsDurationBounds.y - 2f, sportsDurationBounds.width + 4f, sportsDurationBounds.height + 4f, sportsDurationBounds.height * 0.5f)
+            sr.color = DesignTokens.Colors.tileBlue
+            UiPrimitives.drawRoundedRect(sr, sportsDurationBounds.x, sportsDurationBounds.y, sportsDurationBounds.width, sportsDurationBounds.height, sportsDurationBounds.height * 0.45f)
         }
         val isMultiLocal = mode == GameModeType.TWO_PLAYER_LOCAL ||
             mode == GameModeType.THREE_PLAYER_LOCAL ||
@@ -478,12 +523,25 @@ class MatchSetupView(
         drawDiamondLabels(batch, currentAssets, hideWeapons)
         drawMapCardOverlay(batch, currentAssets, map, mode)
 
+        val hbLabel = if (saveManager.isShowHealthBars()) "Health Bar:on" else "Health Bar:off"
+        BigOutlinedText.drawCenteredFit(
+            batch, currentAssets.fonts.small, hbLabel,
+            healthBarToggleBounds.x + 6f * relScale, healthBarToggleBounds.y,
+            healthBarToggleBounds.width - 12f * relScale, healthBarToggleBounds.height
+        )
+
         if (isSports) {
             val wpnToggleLbl = if (sportsUnarmedProvider()) "No weapons" else "With weapons"
             BigOutlinedText.drawCenteredFit(
                 batch, currentAssets.fonts.small, wpnToggleLbl,
                 sportsWeaponsBounds.x + 6f * relScale, sportsWeaponsBounds.y,
                 sportsWeaponsBounds.width - 12f * relScale, sportsWeaponsBounds.height
+            )
+            val durLbl = "${saveManager.getSportsDurationSeconds()}s / ${saveManager.getSportsTargetScore()}pt"
+            BigOutlinedText.drawCenteredFit(
+                batch, currentAssets.fonts.small, durLbl,
+                sportsDurationBounds.x + 6f * relScale, sportsDurationBounds.y,
+                sportsDurationBounds.width - 12f * relScale, sportsDurationBounds.height
             )
         }
         if (isMultiLocal) {

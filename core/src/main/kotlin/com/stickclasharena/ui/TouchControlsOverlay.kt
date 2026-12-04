@@ -124,6 +124,7 @@ class TouchControlsOverlay(
     var showFpsEnabled: Boolean = false
     var leftHandedEnabled: Boolean = false
     var colorSafeBarsEnabled: Boolean = false
+    var showHealthBarsEnabled: Boolean = true
     var joystickScaleSetting: Float = 1.0f
     private var previewTime: Float = 0f
     var currentPhase: MatchPhase = MatchPhase.INTRO
@@ -488,7 +489,8 @@ class TouchControlsOverlay(
             p2BarY = p2ScreenY,
             level = playerLevel,
             coins = playerCoins,
-            colorSafe = colorSafeBarsEnabled
+            colorSafe = colorSafeBarsEnabled,
+            showHealthBars = showHealthBarsEnabled
         )
 
         if (match.phase == MatchPhase.MATCH_END && prevMap != null && currMap != null && nextMap != null) {

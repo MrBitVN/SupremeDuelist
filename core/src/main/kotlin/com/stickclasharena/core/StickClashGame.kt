@@ -557,6 +557,9 @@ class StickClashGame(
         matchState.p2DisplayName = if (touchOverlay.twoPlayerMode) "P2" else "AI"
         if (gameMode == GameModeType.FOOTBALL) sportsMode.kind = SportsKind.FOOTBALL
         if (gameMode == GameModeType.BASKETBALL) sportsMode.kind = SportsKind.BASKETBALL
+        sportsMode.matchDurationSeconds = saveManager.getSportsDurationSeconds().toFloat()
+        sportsMode.targetScore = saveManager.getSportsTargetScore()
+        touchOverlay.showHealthBarsEnabled = saveManager.isShowHealthBars()
     }
 
     private fun loadMap(mapId: String) {
@@ -858,6 +861,9 @@ class StickClashGame(
                 val g1 = standUpController.update(physicsWorld.world, p1.rig)
                 val g2 = standUpController.update(physicsWorld.world, p2.rig)
                 p1.updateFixed(fixedDt, g1, p1WeaponCtx)
+                if (matchState.canFightersAct && !isSports) {
+                    p1.autoAttackIfInRange(p2, p1WeaponCtx)
+                }
                 p2.updateFixed(fixedDt, g2, p2WeaponCtx)
                 for (ep in extraPlayers) {
                     ep.captureFrameInput(DummyInputSource.poll())

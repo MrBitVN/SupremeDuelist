@@ -142,6 +142,16 @@ struct MatchSetupView: View {
                         .frame(width: 150, height: 30)
                 }
                 .buttonStyle(ArcadeBevelTileStyle(fill: router.sportsUnarmedOnly ? DesignTokens.Colors.tileSlate : DesignTokens.Colors.tileGreen, radius: 999))
+
+                Button {
+                    let nextDur = router.saveManager.sportsDurationSeconds == 60 ? 90 : (router.saveManager.sportsDurationSeconds == 90 ? 120 : 60)
+                    let nextTgt = nextDur == 60 ? 3 : (nextDur == 90 ? 5 : 7)
+                    router.saveManager.setSportsDurationAndTarget(seconds: nextDur, target: nextTgt)
+                } label: {
+                    OutlinedArcadeText(text: "\(router.saveManager.sportsDurationSeconds)s / \(router.saveManager.sportsTargetScore)pt", size: 12)
+                        .frame(width: 150, height: 28)
+                }
+                .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileBlue, radius: 999))
             }
 
             if isMultiLocal {
@@ -162,6 +172,14 @@ struct MatchSetupView: View {
                 }
                 .buttonStyle(ArcadeBevelTileStyle(fill: unlocked ? DesignTokens.Colors.tileBlue : DesignTokens.Colors.tileSlate, radius: 999))
             }
+
+            Button {
+                router.saveManager.setShowHealthBars(!router.saveManager.showHealthBars)
+            } label: {
+                OutlinedArcadeText(text: router.saveManager.showHealthBars ? "Health Bar:on" : "Health Bar:off", size: 13)
+                    .frame(width: 138, height: 28)
+            }
+            .buttonStyle(ArcadeBevelTileStyle(fill: router.saveManager.showHealthBars ? DesignTokens.Colors.tileRed : DesignTokens.Colors.tileSlate, radius: 999))
 
             Button {
                 router.saveManager.setLeftHanded(!router.saveManager.leftHanded)

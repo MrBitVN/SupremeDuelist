@@ -63,6 +63,10 @@ class FighterController(
         private set
     var reflectProjectiles: Boolean = false
     var warpPortalCooldown: Float = 0f
+    var shieldEnergy: Float = 1f
+        private set
+    var skillStateIndex: Int = 0
+        private set
 
     fun applySlow(factor: Float, duration: Float) {
         slowMultiplier = factor.coerceIn(0.25f, 1f)
@@ -138,10 +142,35 @@ class FighterController(
         handleJump(input)
         handleDash(input)
         weapon.onUpdate(weaponCtx, dt, input)
+        // Decaying shield energy so defense/shield cannot be held infinitely
+        if (hurtbox.isBlocking) {
+            shieldEnergy = (shieldEnergy - 0.55f * dt).coerceAtLeast(0f)
+            if (shieldEnergy <= 0f) {
+                hurtbox.isBlocking = false
+            }
+        } else {
+            shieldEnergy = (shieldEnergy + 0.35f * dt).coerceAtMost(1f)
+        }
         if (pendingAttack) {
             pendingAttack = false
             attackAnimTimer = 0.22f
+            skillStateIndex = (skillStateIndex + 1) % 3
             weapon.onAttack(weaponCtx, input)
+        }
+    }
+
+    /** Triggers automatic attack when enemy is inside weapon reach so joystick-only play feels intuitive. */
+    fun autoAttackIfInRange(target: FighterController?, weaponCtx: WeaponContext) {
+        if (target == null || rig.state != RagdollState.ALIVE || target.rig.state != RagdollState.ALIVE) return
+        if (attackCooldownTimer > 0f) return
+        val dist = rig.torso.position.dst(target.rig.torso.position)
+        val effectiveRange = weapon.definition.range * 1.15f
+        if (dist <= effectiveRange) {
+            facingDir = if (target.rig.torso.position.x >= rig.torso.position.x) 1f else -1f
+            hurtbox.facingDir = facingDir
+            attackAnimTimer = 0.22f
+            skillStateIndex = (skillStateIndex + 1) % 3
+            weapon.onAttack(weaponCtx, latestInput.copy(attackPressed = true))
         }
     }
 

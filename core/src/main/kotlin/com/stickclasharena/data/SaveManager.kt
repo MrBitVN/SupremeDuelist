@@ -83,6 +83,11 @@ class SaveManager(
         private const val KEY_CUSTOM_MAP = "custom_map_json"
         private const val KEY_BOSSES_CLEARED = "bosses_cleared"
         private const val KEY_DAILY_GIFT_DAY = "daily_gift_last_day"
+        private const val KEY_SHOW_HEALTH_BARS = "show_health_bars"
+        private const val KEY_P1_RANDOM_WPN = "p1_random_wpn"
+        private const val KEY_P2_RANDOM_WPN = "p2_random_wpn"
+        private const val KEY_SPORTS_DURATION = "sports_duration_sec"
+        private const val KEY_SPORTS_TARGET_SCORE = "sports_target_score"
         private const val PREFIX_SURVIVAL_BEST = "survival_best_"
     }
 
@@ -253,4 +258,19 @@ class SaveManager(
         addCoins(rewardCoins)
         return true
     }
+
+    fun isShowHealthBars(): Boolean = storage.getBoolean(KEY_SHOW_HEALTH_BARS, true)
+    fun setShowHealthBars(enabled: Boolean) { storage.putBoolean(KEY_SHOW_HEALTH_BARS, enabled); storage.flush() }
+
+    fun isP1RandomWeapon(): Boolean = storage.getBoolean(KEY_P1_RANDOM_WPN, false)
+    fun setP1RandomWeapon(enabled: Boolean) { storage.putBoolean(KEY_P1_RANDOM_WPN, enabled); storage.flush() }
+
+    fun isP2RandomWeapon(): Boolean = storage.getBoolean(KEY_P2_RANDOM_WPN, false)
+    fun setP2RandomWeapon(enabled: Boolean) { storage.putBoolean(KEY_P2_RANDOM_WPN, enabled); storage.flush() }
+
+    fun getSportsDurationSeconds(): Int = storage.getInt(KEY_SPORTS_DURATION, 90)
+    fun setSportsDurationSeconds(seconds: Int) { storage.putInt(KEY_SPORTS_DURATION, seconds); storage.flush() }
+
+    fun getSportsTargetScore(): Int = storage.getInt(KEY_SPORTS_TARGET_SCORE, 5)
+    fun setSportsTargetScore(score: Int) { storage.putInt(KEY_SPORTS_TARGET_SCORE, score); storage.flush() }
 }

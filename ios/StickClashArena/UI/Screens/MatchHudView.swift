@@ -95,6 +95,9 @@ struct MatchHudView: View {
             p1Weapon: w1,
             p2Weapon: w2,
             sportsUnarmed: router.sportsUnarmedOnly,
+            showHealthBars: router.saveManager.showHealthBars,
+            sportsDuration: router.saveManager.sportsDurationSeconds,
+            sportsTargetScore: router.saveManager.sportsTargetScore,
             state: matchState,
             audio: router.audioManager,
             onFinish: { _, coins in
@@ -110,7 +113,7 @@ struct MatchHudView: View {
             scene?.p1MoveX = dx
         }
         let buttons = HStack(spacing: 12) {
-            actionCircle("bolt.fill", color: DesignTokens.Colors.tileYellow) { scene?.triggerAttack(player: 0) }
+            actionCircle("shield.fill", color: DesignTokens.Colors.tileYellow) { scene?.toggleShield(player: 0) }
             actionCircle("arrow.up", color: DesignTokens.Colors.tileBlue) { scene?.triggerJump(player: 0) }
             actionCircle("flame.fill", color: DesignTokens.Colors.tileRed) { scene?.triggerAttack(player: 0) }
         }

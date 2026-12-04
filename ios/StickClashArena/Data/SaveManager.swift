@@ -27,6 +27,11 @@ final class SaveManager: ObservableObject {
         static let customMapJson = "custom_map_json"
         static let bossesCleared = "bosses_cleared"
         static let dailyGiftLastDay = "daily_gift_last_day"
+        static let showHealthBars = "show_health_bars"
+        static let p1RandomWpn = "p1_random_wpn"
+        static let p2RandomWpn = "p2_random_wpn"
+        static let sportsDuration = "sports_duration_sec"
+        static let sportsTargetScore = "sports_target_score"
         static let prefixSurvivalBest = "survival_best_"
     }
 
@@ -46,6 +51,11 @@ final class SaveManager: ObservableObject {
     @Published var joystickOpacity: Float = 0.72
     @Published var bossesCleared: Int = 0
     @Published var canClaimDailyGiftNow: Bool = true
+    @Published var showHealthBars: Bool = true
+    @Published var p1RandomWeapon: Bool = false
+    @Published var p2RandomWeapon: Bool = false
+    @Published var sportsDurationSeconds: Int = 90
+    @Published var sportsTargetScore: Int = 5
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -71,6 +81,13 @@ final class SaveManager: ObservableObject {
         joystickOpacity = jo > 0 ? jo : 0.72
         bossesCleared = defaults.integer(forKey: Keys.bossesCleared)
         canClaimDailyGiftNow = canClaimDailyGift()
+        showHealthBars = defaults.object(forKey: Keys.showHealthBars) as? Bool ?? true
+        p1RandomWeapon = defaults.bool(forKey: Keys.p1RandomWpn)
+        p2RandomWeapon = defaults.bool(forKey: Keys.p2RandomWpn)
+        let dur = defaults.integer(forKey: Keys.sportsDuration)
+        sportsDurationSeconds = dur > 0 ? dur : 90
+        let tgt = defaults.integer(forKey: Keys.sportsTargetScore)
+        sportsTargetScore = tgt > 0 ? tgt : 5
     }
 
     func addCoins(_ amount: Int) {
@@ -198,6 +215,28 @@ final class SaveManager: ObservableObject {
     func setColorSafeBars(_ enabled: Bool) {
         defaults.set(enabled, forKey: Keys.colorSafe)
         colorSafeBars = enabled
+    }
+
+    func setShowHealthBars(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Keys.showHealthBars)
+        showHealthBars = enabled
+    }
+
+    func setP1RandomWeapon(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Keys.p1RandomWpn)
+        p1RandomWeapon = enabled
+    }
+
+    func setP2RandomWeapon(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Keys.p2RandomWpn)
+        p2RandomWeapon = enabled
+    }
+
+    func setSportsDurationAndTarget(seconds: Int, target: Int) {
+        defaults.set(seconds, forKey: Keys.sportsDuration)
+        defaults.set(target, forKey: Keys.sportsTargetScore)
+        sportsDurationSeconds = seconds
+        sportsTargetScore = target
     }
 
     func getCustomMapJson() -> String { defaults.string(forKey: Keys.customMapJson) ?? "" }

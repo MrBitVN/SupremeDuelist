@@ -26,19 +26,27 @@ private final class FighterEntity {
     let weaponNode: SKShapeNode
     let hpFill: SKShapeNode
     let lagFill: SKShapeNode
+    let barBg: SKShapeNode
+    let shieldNode: SKShapeNode
     let weapon: WeaponCfg
     var hp: CGFloat = 100
     var maxHp: CGFloat = 100
     var facingRight: Bool
     var cooldownTimer: TimeInterval = 0
     var portalCooldown: TimeInterval = 0
+    var jumpsRemaining: Int = 2
+    var shieldEnergy: CGFloat = 1.0
+    var isBlocking: Bool = false
+    var skillStateIndex: Int = 0
 
-    init(index: Int, root: SKNode, weaponNode: SKShapeNode, hpFill: SKShapeNode, lagFill: SKShapeNode, weapon: WeaponCfg, facingRight: Bool) {
+    init(index: Int, root: SKNode, weaponNode: SKShapeNode, barBg: SKShapeNode, hpFill: SKShapeNode, lagFill: SKShapeNode, shieldNode: SKShapeNode, weapon: WeaponCfg, facingRight: Bool) {
         self.index = index
         self.root = root
         self.weaponNode = weaponNode
+        self.barBg = barBg
         self.hpFill = hpFill
         self.lagFill = lagFill
+        self.shieldNode = shieldNode
         self.weapon = weapon
         self.facingRight = facingRight
     }
@@ -77,6 +85,8 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
     private let p1Weapon: WeaponCfg
     private let p2Weapon: WeaponCfg
     private let sportsUnarmed: Bool
+    private let showHealthBars: Bool
+    private let sportsTargetScore: Int
     private let state: ArenaMatchState
     private let audio: AudioManager
     private let onFinish: (Bool, Int) -> Void
@@ -85,6 +95,7 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
     private var fighters: [FighterEntity] = []
     private var projectiles: [ProjectileEntity] = []
     private var ballNode: SKShapeNode?
+    private var bannerLabel: SKLabelNode?
     private var timerAcc: TimeInterval = 0
     private var lastTime: TimeInterval = 0
 
@@ -106,6 +117,9 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         p1Weapon: WeaponCfg,
         p2Weapon: WeaponCfg,
         sportsUnarmed: Bool,
+        showHealthBars: Bool,
+        sportsDuration: Int,
+        sportsTargetScore: Int,
         state: ArenaMatchState,
         audio: AudioManager,
         onFinish: @escaping (Bool, Int) -> Void
@@ -123,10 +137,13 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         self.p1Weapon = p1Weapon
         self.p2Weapon = p2Weapon
         self.sportsUnarmed = sportsUnarmed
+        self.showHealthBars = showHealthBars
+        self.sportsTargetScore = sportsTargetScore
         self.state = state
         self.audio = audio
         self.onFinish = onFinish
         super.init(size: size)
+        state.timeRemaining = sportsDuration
         self.scaleMode = .aspectFill
         self.backgroundColor = SKColor(red: 0.06, green: 0.14, blue: 0.30, alpha: 1.0)
     }
@@ -371,6 +388,7 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         barBg.position = CGPoint(x: 0, y: 48)
         barBg.fillColor = outline
         barBg.strokeColor = .clear
+        barBg.isHidden = !showHealthBars
         root.addChild(barBg)
 
         let lagFill = SKShapeNode(rectOf: CGSize(width: barW, height: 5), cornerRadius: 2)
@@ -383,17 +401,52 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         hpFill.strokeColor = .clear
         barBg.addChild(hpFill)
 
+        // Shrinking defensive shield bubble
+        let shieldNode = SKShapeNode(circleOfRadius: 34)
+        shieldNode.fillColor = SKColor.cyan.withAlphaComponent(0.22)
+        shieldNode.strokeColor = .cyan
+        shieldNode.lineWidth = 2.5
+        shieldNode.isHidden = true
+        root.addChild(shieldNode)
+
         root.physicsBody = SKPhysicsBody(rectangleOf: CGSize(width: 24, height: 58))
         root.physicsBody?.allowsRotation = false
         root.physicsBody?.categoryBitMask = category
         root.physicsBody?.collisionBitMask = 1
-        return FighterEntity(index: index, root: root, weaponNode: wpnNode, hpFill: hpFill, lagFill: lagFill, weapon: weapon, facingRight: facingRight)
+        root.physicsBody?.contactTestBitMask = 1
+        return FighterEntity(index: index, root: root, weaponNode: wpnNode, barBg: barBg, hpFill: hpFill, lagFill: lagFill, shieldNode: shieldNode, weapon: weapon, facingRight: facingRight)
+    }
+
+    func didBegin(_ contact: SKPhysicsContact) {
+        let maskA = contact.bodyA.categoryBitMask
+        let maskB = contact.bodyB.categoryBitMask
+        if maskA == 1 || maskB == 1 {
+            let fighterMask = (maskA == 1) ? maskB : maskA
+            for f in fighters where f.root.physicsBody?.categoryBitMask == fighterMask {
+                f.jumpsRemaining = 2
+            }
+        }
     }
 
     func triggerJump(player: Int) {
         guard player < fighters.count else { return }
-        fighters[player].physicsBody?.applyImpulse(CGVector(dx: 0, dy: 24))
+        let f = fighters[player]
+        guard f.jumpsRemaining > 0 else { return }
+        f.jumpsRemaining -= 1
+        f.physicsBody?.velocity.dy = 0
+        f.physicsBody?.applyImpulse(CGVector(dx: 0, dy: 24))
         audio.haptic(.light)
+    }
+
+    func toggleShield(player: Int) {
+        guard player < fighters.count else { return }
+        let f = fighters[player]
+        if f.shieldEnergy > 0.12 {
+            f.isBlocking.toggle()
+        } else {
+            f.isBlocking = false
+        }
+        f.shieldNode.isHidden = !f.isBlocking
     }
 
     func triggerAttack(player: Int) {
@@ -401,6 +454,9 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         let attacker = fighters[player]
         guard attacker.cooldownTimer <= 0 else { return }
         attacker.cooldownTimer = max(0.18, attacker.weapon.cooldown)
+        attacker.skillStateIndex = (attacker.skillStateIndex + 1) % 3
+        let skillColors: [SKColor] = [SKColor(Color(hex: attacker.weapon.color)), .cyan, .yellow]
+        attacker.weaponNode.strokeColor = skillColors[attacker.skillStateIndex]
 
         audio.playSfx("swing")
         audio.haptic(.medium)
@@ -447,8 +503,11 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         audio.playSfx("hit_1")
         let attackerX = fighters[attackerIdx].root.position.x
         let dir: CGFloat = (target.root.position.x >= attackerX) ? 1 : -1
-        target.root.physicsBody?.applyImpulse(CGVector(dx: dir * max(12, knockback * 1.8), dy: 11))
-        target.hp = max(0, target.hp - damage)
+        let blocked = target.isBlocking && target.shieldEnergy > 0.05
+        let effectiveDmg = blocked ? damage * 0.35 : damage
+        let effectiveKb = blocked ? knockback * 0.45 : knockback
+        target.root.physicsBody?.applyImpulse(CGVector(dx: dir * max(10, effectiveKb * 1.8), dy: 11))
+        target.hp = max(0, target.hp - effectiveDmg)
 
         let ratio = max(0, target.hp / target.maxHp)
         target.hpFill.xScale = ratio
@@ -486,11 +545,35 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         for f in fighters {
             if f.cooldownTimer > 0 { f.cooldownTimer = max(0, f.cooldownTimer - dt) }
             if f.portalCooldown > 0 { f.portalCooldown = max(0, f.portalCooldown - dt) }
+            // Decaying shield energy
+            if f.isBlocking {
+                f.shieldEnergy = max(0, f.shieldEnergy - CGFloat(0.55 * dt))
+                f.shieldNode.setScale(max(0.25, f.shieldEnergy))
+                if f.shieldEnergy <= 0.02 {
+                    f.isBlocking = false
+                    f.shieldNode.isHidden = true
+                }
+            } else {
+                f.shieldEnergy = min(1.0, f.shieldEnergy + CGFloat(0.35 * dt))
+            }
+            // Out-of-bounds pit check
+            if f.root.position.y < -40 {
+                if f.index == 0 { finishMatch(p1Won: false) } else if f.index == 1 { finishMatch(p1Won: true) }
+            }
         }
 
         if !fighters.isEmpty {
             fighters[0].root.physicsBody?.velocity.dx = p1MoveX * 220
             if abs(p1MoveX) > 0.1 { fighters[0].facingRight = p1MoveX > 0 }
+            // Intuitive auto-attack when opponent is inside weapon range
+            if fighters.count > 1 && mode != .football && mode != .basketball {
+                let p1 = fighters[0]
+                let p2 = fighters[1]
+                let hitRange = CGFloat(max(78.0, p1.weapon.range * 48.0))
+                if p1.cooldownTimer <= 0 && hypot(p1.root.position.x - p2.root.position.x, p1.root.position.y - p2.root.position.y) <= hitRange {
+                    triggerAttack(player: 0)
+                }
+            }
         }
         if fighters.count > 1 {
             if mode == .oneVsAi || mode == .survival {
@@ -529,16 +612,36 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
             }
         }
 
-        // Sports 90s timer & goal check
+        // Sports timer & Football goal / Basketball top-down rim scoring
         if mode == .football || mode == .basketball {
             if let ball = ballNode {
                 let cx = size.width * 0.5
-                if abs(ball.position.x - cx) > size.width * 0.41 {
+                let cy = size.height * 0.42
+                if mode == .football && abs(ball.position.x - cx) > size.width * 0.41 {
                     let p1Scored = ball.position.x > cx
+                    showGoalBanner("GOAL!")
                     ball.position = CGPoint(x: cx, y: size.height * 0.58)
                     ball.physicsBody?.velocity = .zero
                     DispatchQueue.main.async {
                         if p1Scored { self.state.p1Score += 1 } else { self.state.p2Score += 1 }
+                        if self.sportsTargetScore > 0 && (self.state.p1Score >= self.sportsTargetScore || self.state.p2Score >= self.sportsTargetScore) {
+                            self.finishMatch(p1Won: self.state.p1Score >= self.state.p2Score)
+                        }
+                    }
+                } else if mode == .basketball,
+                          let velY = ball.physicsBody?.velocity.dy,
+                          velY < 0,
+                          abs(ball.position.y - (cy + 56)) < 18,
+                          abs(abs(ball.position.x - cx) - size.width * 0.39) < 22 {
+                    let p1Scored = ball.position.x > cx
+                    showGoalBanner("SCORE!")
+                    ball.position = CGPoint(x: cx, y: size.height * 0.58)
+                    ball.physicsBody?.velocity = .zero
+                    DispatchQueue.main.async {
+                        if p1Scored { self.state.p1Score += 2 } else { self.state.p2Score += 2 }
+                        if self.sportsTargetScore > 0 && (self.state.p1Score >= self.sportsTargetScore || self.state.p2Score >= self.sportsTargetScore) {
+                            self.finishMatch(p1Won: self.state.p1Score >= self.state.p2Score)
+                        }
                     }
                 }
             }
@@ -554,6 +657,19 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
                 }
             }
         }
+    }
+
+    private func showGoalBanner(_ text: String) {
+        bannerLabel?.removeFromParent()
+        let lbl = SKLabelNode(text: text)
+        lbl.fontName = "AvenirNext-Heavy"
+        lbl.fontSize = 34
+        lbl.fontColor = SKColor(DesignTokens.Colors.tileYellow)
+        lbl.position = CGPoint(x: size.width * 0.5, y: size.height * 0.72)
+        lbl.zPosition = 50
+        addChild(lbl)
+        bannerLabel = lbl
+        lbl.run(SKAction.sequence([SKAction.wait(forDuration: 1.1), SKAction.fadeOut(withDuration: 0.25), SKAction.removeFromParent()]))
     }
 }
 
