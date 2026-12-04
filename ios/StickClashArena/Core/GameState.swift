@@ -74,7 +74,19 @@ final class AppRouter: ObservableObject {
     @Published var sportsTwoPlayer: Bool = false
     @Published var customEditorMap: MapCfg? = nil
 
+    private var cancellables = Set<AnyCancellable>()
+
     init() {
+        saveManager.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        wifiLan.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        monetization.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+
         p1WeaponId = saveManager.getLastP1Weapon()
         p2WeaponId = saveManager.getLastP2Weapon()
         if let idx = config.maps.firstIndex(where: { $0.id == saveManager.getLastMapId() }) {

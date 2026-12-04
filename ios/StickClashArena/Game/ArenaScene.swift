@@ -619,15 +619,28 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
                 let p1 = fighters[0]
                 let cpu = fighters[1]
                 let dx = p1.root.position.x - cpu.root.position.x
+                let dy = p1.root.position.y - cpu.root.position.y
                 let speed: CGFloat = (difficulty == .hard) ? 215 : ((difficulty == .normal) ? 185 : 145)
                 let aiMove: CGFloat = abs(dx) > 52 ? (dx > 0 ? 1 : -1) : 0
                 cpu.root.physicsBody?.velocity.dx = aiMove * speed
                 cpu.facingRight = dx >= 0
+                if dy > 36 && cpu.jumpsRemaining > 0 && Int.random(in: 0..<24) == 0 {
+                    triggerJump(player: 1)
+                }
                 if abs(dx) < 88 && cpu.cooldownTimer <= 0 && (difficulty != .easy || Int.random(in: 0..<18) == 0) {
                     triggerAttack(player: 1)
                 }
             } else {
                 fighters[1].root.physicsBody?.velocity.dx = p2MoveX * 220
+                if abs(p2MoveX) > 0.1 { fighters[1].facingRight = p2MoveX > 0 }
+                if fighters.count > 1 && mode != .football && mode != .basketball {
+                    let p2 = fighters[1]
+                    let p1 = fighters[0]
+                    let hitRange = CGFloat(max(78.0, p2.weapon.range * 48.0))
+                    if p2.cooldownTimer <= 0 && hypot(p2.root.position.x - p1.root.position.x, p2.root.position.y - p1.root.position.y) <= hitRange {
+                        triggerAttack(player: 1)
+                    }
+                }
             }
         }
 
@@ -651,9 +664,25 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
             }
         }
 
-        // Sports timer & Football goal / Basketball top-down rim scoring
+        // Sports timer & Football goal / Basketball top-down rim scoring + contact kick
         if mode == .football || mode == .basketball {
             if let ball = ballNode {
+                // Contact kick / dribble impulse from fighters
+                for f in fighters {
+                    let dx = ball.position.x - f.root.position.x
+                    let dy = ball.position.y - f.root.position.y
+                    if hypot(dx, dy) < 38 {
+                        let dirX: CGFloat = dx >= 0 ? 1 : -1
+                        if mode == .football {
+                            ball.physicsBody?.applyImpulse(CGVector(dx: dirX * 14, dy: 9))
+                        } else {
+                            let targetHoopX = (f.index == 0) ? (size.width * 0.89) : (size.width * 0.11)
+                            let shotDx = targetHoopX - ball.position.x
+                            ball.physicsBody?.velocity = CGVector(dx: shotDx * 1.15, dy: 340)
+                        }
+                    }
+                }
+
                 let cx = size.width * 0.5
                 let cy = size.height * 0.42
                 if mode == .football && abs(ball.position.x - cx) > size.width * 0.41 {

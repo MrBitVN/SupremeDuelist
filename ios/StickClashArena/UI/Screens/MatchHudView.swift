@@ -110,27 +110,55 @@ struct MatchHudView: View {
 
     @ViewBuilder
     private var controlsRow: some View {
-        let joy = VirtualJoystickView(
-            onChange: { dx in scene?.p1MoveX = dx },
-            onJumpUp: { scene?.triggerJump(player: 0) }
-        )
-        let buttons = HStack(spacing: 12) {
-            actionCircle("shield.fill", color: DesignTokens.Colors.tileYellow) { scene?.toggleShield(player: 0) }
-            actionCircle("arrow.up", color: DesignTokens.Colors.tileBlue) { scene?.triggerJump(player: 0) }
-            actionCircle("flame.fill", color: DesignTokens.Colors.tileRed) { scene?.triggerAttack(player: 0) }
-        }
+        let isTwoPlayer = router.mode == .twoPlayerLocal ||
+            router.mode == .threePlayerLocal ||
+            router.mode == .fourPlayerLocal ||
+            ((router.mode == .football || router.mode == .basketball) && router.sportsTwoPlayer)
 
-        if router.saveManager.leftHanded {
+        if isTwoPlayer {
             HStack {
-                buttons
+                HStack(spacing: 10) {
+                    VirtualJoystickView(
+                        tint: DesignTokens.Colors.tileBlue,
+                        onChange: { dx in scene?.p1MoveX = dx },
+                        onJumpUp: { scene?.triggerJump(player: 0) }
+                    )
+                    actionCircle("flame.fill", color: DesignTokens.Colors.tileRed) { scene?.triggerAttack(player: 0) }
+                }
                 Spacer()
-                joy
+                HStack(spacing: 10) {
+                    actionCircle("flame.fill", color: DesignTokens.Colors.tileOrange) { scene?.triggerAttack(player: 1) }
+                    VirtualJoystickView(
+                        tint: DesignTokens.Colors.tileYellow,
+                        onChange: { dx in scene?.p2MoveX = dx },
+                        onJumpUp: { scene?.triggerJump(player: 1) }
+                    )
+                }
             }
         } else {
-            HStack {
-                joy
-                Spacer()
-                buttons
+            let joy = VirtualJoystickView(
+                tint: DesignTokens.Colors.tileBlue,
+                onChange: { dx in scene?.p1MoveX = dx },
+                onJumpUp: { scene?.triggerJump(player: 0) }
+            )
+            let buttons = HStack(spacing: 12) {
+                actionCircle("shield.fill", color: DesignTokens.Colors.tileYellow) { scene?.toggleShield(player: 0) }
+                actionCircle("arrow.up", color: DesignTokens.Colors.tileBlue) { scene?.triggerJump(player: 0) }
+                actionCircle("flame.fill", color: DesignTokens.Colors.tileRed) { scene?.triggerAttack(player: 0) }
+            }
+
+            if router.saveManager.leftHanded {
+                HStack {
+                    buttons
+                    Spacer()
+                    joy
+                }
+            } else {
+                HStack {
+                    joy
+                    Spacer()
+                    buttons
+                }
             }
         }
     }
@@ -249,6 +277,7 @@ struct MatchHudView: View {
 }
 
 private struct VirtualJoystickView: View {
+    var tint: Color = DesignTokens.Colors.tileBlue
     let onChange: (CGFloat) -> Void
     let onJumpUp: () -> Void
     @State private var knobOffset: CGSize = .zero
@@ -257,12 +286,12 @@ private struct VirtualJoystickView: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(DesignTokens.Colors.tileBlue.opacity(0.35))
-                .frame(width: 100, height: 100)
+                .fill(tint.opacity(0.35))
+                .frame(width: 96, height: 96)
                 .overlay(Circle().stroke(.white.opacity(0.5), lineWidth: 2))
             Circle()
-                .fill(DesignTokens.Colors.tileBlue.opacity(0.85))
-                .frame(width: 40, height: 40)
+                .fill(tint.opacity(0.85))
+                .frame(width: 38, height: 38)
                 .offset(knobOffset)
         }
         .contentShape(Circle())

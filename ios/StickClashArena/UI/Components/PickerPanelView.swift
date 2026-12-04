@@ -8,75 +8,45 @@ struct PickerPanelView: View {
     let playerIdx: Int
     let onClose: () -> Void
 
-    @State private var purchasePrompt: (id: String, name: String, cost: Int, isWeapon: Bool)? = nil
-
     private let columns = [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())]
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.45).ignoresSafeArea().onTapGesture { onClose() }
+        GeometryReader { geo in
+            ZStack {
+                Color.black.opacity(0.45).ignoresSafeArea().onTapGesture { onClose() }
 
-            HStack {
-                if playerIdx != 0 { Spacer() }
+                HStack {
+                    if playerIdx != 0 { Spacer() }
 
-                VStack(spacing: 10) {
-                    HStack {
-                        OutlinedArcadeText(text: kind.rawValue, size: 18)
-                        Spacer()
-                        OutlinedArcadeText(text: "\(router.saveManager.coins)", size: 14)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(DesignTokens.Colors.pillBg))
-                        Button { onClose() } label: {
-                            Image(systemName: "xmark.circle.fill").font(.title3).foregroundColor(.white)
-                        }
-                    }
-
-                    ScrollView {
-                        LazyVGrid(columns: columns, spacing: 10) {
-                            gridContent
-                        }
-                        .padding(4)
-                    }
-                }
-                .padding(14)
-                .frame(width: 320)
-                .background(DesignTokens.Colors.topBar)
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(DesignTokens.Colors.navyOutline, lineWidth: 3))
-                .cornerRadius(14)
-
-                if playerIdx == 0 { Spacer() }
-            }
-            .padding(12)
-
-            if let p = purchasePrompt {
-                VStack(spacing: 12) {
-                    OutlinedArcadeText(text: "Unlock \(p.name)?", size: 18)
-                    HStack(spacing: 12) {
-                        Button("Coins (\(p.cost))") {
-                            if router.saveManager.spendCoins(p.cost) {
-                                if p.isWeapon { router.saveManager.unlockWeapon(p.id) } else { router.saveManager.unlockCosmetic(p.id) }
-                                equipItem(p.id)
-                                purchasePrompt = nil
+                    VStack(spacing: 8) {
+                        HStack {
+                            OutlinedArcadeText(text: kind.rawValue, size: 17)
+                            Spacer()
+                            OutlinedArcadeText(text: "\(router.saveManager.coins)", size: 13)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(DesignTokens.Colors.pillBg))
+                            Button { onClose() } label: {
+                                Image(systemName: "xmark.circle.fill").font(.title3).foregroundColor(.white)
                             }
                         }
-                        .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileYellow))
-                        .frame(width: 120, height: 38)
 
-                        Button("Free (Ad)") {
-                            router.monetization.showRewardedAd {
-                                if p.isWeapon { router.saveManager.unlockWeapon(p.id) } else { router.saveManager.unlockCosmetic(p.id) }
-                                equipItem(p.id)
-                                purchasePrompt = nil
+                        ScrollView {
+                            LazyVGrid(columns: columns, spacing: 8) {
+                                gridContent
                             }
+                            .padding(4)
                         }
-                        .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileGreen))
-                        .frame(width: 110, height: 38)
                     }
-                    Button("Cancel") { purchasePrompt = nil }.foregroundColor(.white)
+                    .padding(12)
+                    .frame(width: min(350, geo.size.width * 0.42))
+                    .background(DesignTokens.Colors.topBar)
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(DesignTokens.Colors.navyOutline, lineWidth: 3))
+                    .cornerRadius(14)
+
+                    if playerIdx == 0 { Spacer() }
                 }
-                .padding(18)
-                .background(RoundedRectangle(cornerRadius: 14).fill(DesignTokens.Colors.pillBg).overlay(RoundedRectangle(cornerRadius: 14).stroke(.white, lineWidth: 2)))
+                .padding(10)
             }
         }
     }
@@ -85,24 +55,28 @@ struct PickerPanelView: View {
     private var gridContent: some View {
         switch kind {
         case .weapon:
+            itemCard(title: "Random", color: DesignTokens.Colors.tileYellow, owned: true, cost: 0) {
+                if let r = router.config.weapons.randomElement() { equipItem(r.id) }
+                onClose()
+            }
             ForEach(router.config.weapons) { w in
-                let owned = router.saveManager.isWeaponUnlocked(w.id, unlockCost: w.unlockCost)
-                itemCard(title: w.name, color: Color(hex: w.color), owned: owned, cost: w.unlockCost) {
-                    if owned { equipItem(w.id); onClose() } else { purchasePrompt = (w.id, w.name, w.unlockCost, true) }
+                itemCard(title: w.name, color: Color(hex: w.color), owned: true, cost: 0) {
+                    equipItem(w.id)
+                    onClose()
                 }
             }
         case .head:
             ForEach(router.config.cosmetics.heads) { h in
-                let owned = router.saveManager.isCosmeticUnlocked(h.id, unlockCost: h.unlockCost)
-                itemCard(title: h.name, color: DesignTokens.Colors.cardBody, owned: owned, cost: h.unlockCost) {
-                    if owned { equipItem(h.style); onClose() } else { purchasePrompt = (h.id, h.name, h.unlockCost, false) }
+                itemCard(title: h.name, color: DesignTokens.Colors.cardBody, owned: true, cost: 0) {
+                    equipItem(h.style)
+                    onClose()
                 }
             }
         case .color1, .color2:
             ForEach(router.config.cosmetics.colors) { c in
-                let owned = router.saveManager.isCosmeticUnlocked(c.id, unlockCost: c.unlockCost)
-                itemCard(title: c.name, color: Color(hex: c.hex), owned: owned, cost: c.unlockCost) {
-                    if owned { equipItem(c.hex); onClose() } else { purchasePrompt = (c.id, c.name, c.unlockCost, false) }
+                itemCard(title: c.name, color: Color(hex: c.hex), owned: true, cost: 0) {
+                    equipItem(c.hex)
+                    onClose()
                 }
             }
         case .map:
