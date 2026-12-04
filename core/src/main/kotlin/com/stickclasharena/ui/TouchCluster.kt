@@ -54,6 +54,7 @@ class TouchCluster(
     private var jumpPointer = -1
     private var jumpJustPressed = false
     private var jumpHeld = false
+    private var joyJumpWasUp = false
 
     fun layout(regionLeft: Float, regionRight: Float, bottomY: Float, scale: Float, density: Float) {
         val regionWidth = (regionRight - regionLeft).coerceAtLeast(100f)
@@ -89,23 +90,23 @@ class TouchCluster(
     }
 
     fun onTouchDown(x: Float, y: Float, pointer: Int): Boolean {
-        if (attackPointer == -1 && dist(x, y, attackCenter) <= attackRadius * 1.2f) {
+        if (attackPointer == -1 && dist(x, y, attackCenter) <= attackRadius * 1.40f) {
             attackPointer = pointer
             attackJustPressed = true
             return true
         }
-        if (jumpPointer == -1 && dist(x, y, jumpCenter) <= jumpRadius * 1.25f) {
+        if (jumpPointer == -1 && dist(x, y, jumpCenter) <= jumpRadius * 1.45f) {
             jumpPointer = pointer
             jumpJustPressed = true
             jumpHeld = true
             return true
         }
-        if (dashPointer == -1 && dist(x, y, dashCenter) <= dashRadius * 1.25f) {
+        if (dashPointer == -1 && dist(x, y, dashCenter) <= dashRadius * 1.40f) {
             dashPointer = pointer
             dashJustPressed = true
             return true
         }
-        if (joyPointer == -1 && dist(x, y, joyCenter) <= joyBaseRadius * 1.6f) {
+        if (joyPointer == -1 && dist(x, y, joyCenter) <= joyBaseRadius * 1.85f) {
             joyPointer = pointer
             updateJoystick(x, y)
             return true
@@ -276,10 +277,21 @@ class TouchCluster(
         if (normMag < dead) {
             moveX = 0f
             aimY = 0f
+            joyJumpWasUp = false
         } else {
             val remapped = (normMag - dead) / (1f - dead)
             moveX = cos(angle) * remapped
             aimY = sin(angle) * remapped
+            if (aimY > 0.52f) {
+                if (!joyJumpWasUp) {
+                    jumpJustPressed = true
+                    joyJumpWasUp = true
+                }
+                jumpHeld = true
+            } else if (aimY < 0.35f) {
+                joyJumpWasUp = false
+                if (jumpPointer == -1) jumpHeld = false
+            }
         }
     }
 

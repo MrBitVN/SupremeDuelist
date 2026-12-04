@@ -339,11 +339,12 @@ class StickClashGame(
                 monetization.tryShowInterstitialBetweenMatches(totalElapsedSeconds) { restartFullMatch() }
             },
             onOpenPreMatch = {
-                monetization.tryShowInterstitialBetweenMatches(totalElapsedSeconds) {
-                    menuOverlay.screen = AppScreen.MAIN_MENU
-                    touchOverlay.p1Cluster.reset()
-                    touchOverlay.p2Cluster.reset()
-                }
+                matchState.resume()
+                survivalMode.resume()
+                menuOverlay.screen = AppScreen.MAIN_MENU
+                menuOverlay.mainMenuView.onEnter(skipIntro = true)
+                touchOverlay.p1Cluster.reset()
+                touchOverlay.p2Cluster.reset()
             },
             onStartMatch = {
                 menuOverlay.screen = AppScreen.IN_GAME

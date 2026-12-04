@@ -26,6 +26,7 @@ class StickmanRenderer {
     )
     private val outlineColor = Color.valueOf("#0A1526")
     private val stunnedTint = Color(0.72f, 0.72f, 0.80f, 1f)
+    private val tmpFlashColor = Color()
     private val platformColor = Color(0.24f, 0.28f, 0.36f, 1f)
     private val cliffEdgeColor = Color(0.42f, 0.48f, 0.60f, 1f)
 
@@ -52,11 +53,15 @@ class StickmanRenderer {
         isGrounded: Boolean = true,
         attackAnimTimer: Float = 0f
     ) {
-        val baseColor = when {
-            impactFlashTimer > 0f -> Color.WHITE
-            character != null -> if (rig.state == RagdollState.ALIVE) character.bodyColor else stunnedTint
-            overrideColor != null -> if (rig.state == RagdollState.ALIVE) overrideColor else stunnedTint
-            else -> if (rig.state == RagdollState.ALIVE) fighterColors[(rig.fighterId - 1) % fighterColors.size] else stunnedTint
+        val chosenColor = when {
+            overrideColor != null -> overrideColor
+            character != null -> character.bodyColor
+            else -> fighterColors[(rig.fighterId - 1) % fighterColors.size]
+        }
+        val baseColor = if (impactFlashTimer > 0f) {
+            tmpFlashColor.set(chosenColor).lerp(Color.WHITE, 0.28f)
+        } else {
+            chosenColor
         }
 
         // Squash & stretch on landing

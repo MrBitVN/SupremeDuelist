@@ -26,8 +26,9 @@ struct MatchHudView: View {
                             Image(systemName: "pause.fill")
                                 .font(.title3.bold())
                                 .foregroundColor(.white)
-                                .frame(width: 40, height: 40)
+                                .frame(width: 48, height: 48)
                                 .background(Circle().fill(DesignTokens.Colors.pillBg).overlay(Circle().stroke(DesignTokens.Colors.navyOutline, lineWidth: 2)))
+                                .contentShape(Rectangle())
                         }
 
                         Spacer()
@@ -109,9 +110,10 @@ struct MatchHudView: View {
 
     @ViewBuilder
     private var controlsRow: some View {
-        let joy = VirtualJoystickView { dx in
-            scene?.p1MoveX = dx
-        }
+        let joy = VirtualJoystickView(
+            onChange: { dx in scene?.p1MoveX = dx },
+            onJumpUp: { scene?.triggerJump(player: 0) }
+        )
         let buttons = HStack(spacing: 12) {
             actionCircle("shield.fill", color: DesignTokens.Colors.tileYellow) { scene?.toggleShield(player: 0) }
             actionCircle("arrow.up", color: DesignTokens.Colors.tileBlue) { scene?.triggerJump(player: 0) }
@@ -150,15 +152,26 @@ struct MatchHudView: View {
                 OutlinedArcadeText(text: "PAUSED", size: 24)
                 Button("Resume") { matchState.isPaused = false }
                     .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileGreen))
-                    .frame(width: 160, height: 42)
+                    .frame(width: 170, height: 44)
                     .foregroundColor(.white)
-                Button("Main Menu") {
+                    .contentShape(Rectangle())
+                Button("Restart") {
+                    matchState.isPaused = false
+                    relaunchMatch()
+                }
+                .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileBlue))
+                .frame(width: 170, height: 44)
+                .foregroundColor(.white)
+                .contentShape(Rectangle())
+                Button("Exit Match") {
+                    matchState.isPaused = false
                     router.customEditorMap = nil
                     router.screen = .mainMenu
                 }
                 .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileRed))
-                .frame(width: 160, height: 42)
+                .frame(width: 170, height: 44)
                 .foregroundColor(.white)
+                .contentShape(Rectangle())
             }
         }
     }
@@ -237,29 +250,39 @@ struct MatchHudView: View {
 
 private struct VirtualJoystickView: View {
     let onChange: (CGFloat) -> Void
+    let onJumpUp: () -> Void
     @State private var knobOffset: CGSize = .zero
+    @State private var didJumpOnDrag: Bool = false
 
     var body: some View {
         ZStack {
             Circle()
                 .fill(DesignTokens.Colors.tileBlue.opacity(0.35))
-                .frame(width: 96, height: 96)
+                .frame(width: 100, height: 100)
                 .overlay(Circle().stroke(.white.opacity(0.5), lineWidth: 2))
             Circle()
                 .fill(DesignTokens.Colors.tileBlue.opacity(0.85))
-                .frame(width: 38, height: 38)
+                .frame(width: 40, height: 40)
                 .offset(knobOffset)
         }
+        .contentShape(Circle())
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    let dx = min(36, max(-36, value.translation.width))
-                    let dy = min(36, max(-36, value.translation.height))
+                    let dx = min(38, max(-38, value.translation.width))
+                    let dy = min(38, max(-38, value.translation.height))
                     knobOffset = CGSize(width: dx, height: dy)
-                    onChange(dx / 36.0)
+                    onChange(dx / 38.0)
+                    if dy < -20 && !didJumpOnDrag {
+                        didJumpOnDrag = true
+                        onJumpUp()
+                    } else if dy > -10 {
+                        didJumpOnDrag = false
+                    }
                 }
                 .onEnded { _ in
                     knobOffset = .zero
+                    didJumpOnDrag = false
                     onChange(0)
                 }
         )

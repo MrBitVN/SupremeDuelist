@@ -360,7 +360,11 @@ class TouchControlsOverlay(
             return true
         }
 
-        if (matchHudView.pauseBtnBounds.contains(x, y) || pauseBtn.contains(x, y)) { onPause(); return true }
+        val pad = 14f * density
+        val hudPauseHit = matchHudView.pauseBtnBounds.let {
+            x >= it.x - pad && x <= it.x + it.width + pad && y >= it.y - pad && y <= it.y + it.height + pad
+        }
+        if (hudPauseHit || pauseBtn.contains(x, y)) { onPause(); return true }
         if (!survivalModeEnabled && !twoPlayerMode && diffBtn.contains(x, y)) { onCycleDifficulty(); return true }
         if (p1WpnBtn.contains(x, y)) { onCycleP1Weapon(); return true }
         if (!survivalModeEnabled && p2WpnBtn.contains(x, y)) { onCycleP2Weapon(); return true }

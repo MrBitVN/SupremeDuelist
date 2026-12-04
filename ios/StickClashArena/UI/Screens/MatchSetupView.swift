@@ -241,22 +241,43 @@ struct MatchSetupView: View {
 
             Spacer()
 
-            Button {
-                if let randomColor = router.config.cosmetics.colors.randomElement() {
-                    if playerIdx == 0 { router.p1ColorHex = randomColor.hex } else { router.p2ColorHex = randomColor.hex }
+            let wpnId = (playerIdx == 0) ? router.p1WeaponId : router.p2WeaponId
+            let wpnName = router.config.weapons.first(where: { $0.id == wpnId })?.name ?? wpnId.capitalized
+            HStack(spacing: 6) {
+                if !hideWeapons {
+                    Button {
+                        activePicker = (.weapon, playerIdx)
+                    } label: {
+                        OutlinedArcadeText(text: wpnName, size: 11)
+                            .lineLimit(1)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.pillBg, radius: 999))
                 }
-                if let randomWpn = router.config.weapons.randomElement() {
-                    if playerIdx == 0 { router.p1WeaponId = randomWpn.id } else { router.p2WeaponId = randomWpn.id }
+                Button {
+                    if let randomColor = router.config.cosmetics.colors.randomElement() {
+                        if playerIdx == 0 { router.p1ColorHex = randomColor.hex } else { router.p2ColorHex = randomColor.hex }
+                    }
+                    if let randomWpn = router.config.weapons.randomElement() {
+                        if playerIdx == 0 {
+                            router.p1WeaponId = randomWpn.id
+                            router.saveManager.setLastP1Weapon(randomWpn.id)
+                        } else {
+                            router.p2WeaponId = randomWpn.id
+                            router.saveManager.setLastP2Weapon(randomWpn.id)
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "dice.fill").foregroundColor(.white)
+                        OutlinedArcadeText(text: "Random", size: 11)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
                 }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "dice.fill").foregroundColor(.white)
-                    OutlinedArcadeText(text: "Random", size: 12)
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
+                .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileSlate, radius: 999))
             }
-            .buttonStyle(ArcadeBevelTileStyle(fill: DesignTokens.Colors.tileSlate, radius: 999))
         }
     }
 

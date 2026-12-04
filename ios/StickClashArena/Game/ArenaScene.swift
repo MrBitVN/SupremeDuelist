@@ -373,12 +373,9 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         }
 
         let showWpn = !((mode == .football || mode == .basketball) && sportsUnarmed)
-        let wpnLen = CGFloat(min(36.0, max(16.0, weapon.range * 14.0)))
-        let wpnNode = SKShapeNode(rectOf: CGSize(width: wpnLen, height: 6), cornerRadius: 2)
-        wpnNode.fillColor = SKColor(Color(hex: weapon.color))
-        wpnNode.strokeColor = outline
-        wpnNode.lineWidth = 2
-        wpnNode.position = CGPoint(x: facingRight ? (16 + wpnLen * 0.4) : -(16 + wpnLen * 0.4), y: 8)
+        let wpnNode = buildWeaponShape(weapon: weapon, outline: outline)
+        wpnNode.position = CGPoint(x: facingRight ? 18 : -18, y: 8)
+        wpnNode.xScale = facingRight ? 1 : -1
         wpnNode.isHidden = !showWpn
         root.addChild(wpnNode)
 
@@ -415,6 +412,48 @@ final class ArenaScene: SKScene, SKPhysicsContactDelegate {
         root.physicsBody?.collisionBitMask = 1
         root.physicsBody?.contactTestBitMask = 1
         return FighterEntity(index: index, root: root, weaponNode: wpnNode, barBg: barBg, hpFill: hpFill, lagFill: lagFill, shieldNode: shieldNode, weapon: weapon, facingRight: facingRight)
+    }
+
+    private func buildWeaponShape(weapon: WeaponCfg, outline: SKColor) -> SKShapeNode {
+        let col = SKColor(Color(hex: weapon.color))
+        let len = CGFloat(min(38.0, max(18.0, weapon.range * 14.0)))
+        let id = weapon.id.lowercased()
+        let base: SKShapeNode
+
+        if id == "energy_shield" || id == "football" || id == "basketball" || id == "snowball" {
+            base = SKShapeNode(circleOfRadius: id == "energy_shield" ? 13 : 9)
+        } else if id == "hammer" || id == "axe" || id == "anchor" || id == "laptop" {
+            base = SKShapeNode(rectOf: CGSize(width: len, height: 5), cornerRadius: 2)
+            let head = SKShapeNode(rectOf: CGSize(width: id == "laptop" ? 16 : 12, height: id == "laptop" ? 12 : 18), cornerRadius: 3)
+            head.position = CGPoint(x: len * 0.45, y: 0)
+            head.fillColor = col
+            head.strokeColor = outline
+            head.lineWidth = 2
+            base.addChild(head)
+        } else if id == "bow" || id == "harp" || id == "boomerang" {
+            base = SKShapeNode(rectOf: CGSize(width: 8, height: 26), cornerRadius: 4)
+        } else if id == "scepter" || id == "thunderbolt" || id == "magnet" || id == "ice_cream" {
+            base = SKShapeNode(rectOf: CGSize(width: len, height: 4), cornerRadius: 2)
+            let orb = SKShapeNode(circleOfRadius: 7)
+            orb.position = CGPoint(x: len * 0.5, y: 0)
+            orb.fillColor = col
+            orb.strokeColor = outline
+            orb.lineWidth = 2
+            base.addChild(orb)
+        } else {
+            // Sword, Katana, Rapier, Dagger, Lance, Gun, Warp Gun, Kunai, Guitar, Boxing Gloves
+            base = SKShapeNode(rectOf: CGSize(width: len, height: 6), cornerRadius: 2.5)
+            let guardNode = SKShapeNode(rectOf: CGSize(width: 4, height: 14), cornerRadius: 1.5)
+            guardNode.position = CGPoint(x: -len * 0.32, y: 0)
+            guardNode.fillColor = SKColor(DesignTokens.Colors.tileYellow)
+            guardNode.strokeColor = outline
+            guardNode.lineWidth = 1.5
+            base.addChild(guardNode)
+        }
+        base.fillColor = col
+        base.strokeColor = outline
+        base.lineWidth = 2
+        return base
     }
 
     func didBegin(_ contact: SKPhysicsContact) {
