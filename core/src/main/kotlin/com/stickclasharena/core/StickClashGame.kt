@@ -613,8 +613,18 @@ class StickClashGame(
         val sp1 = currentMap.spawnPoints[0]
         val sp2 = currentMap.spawnPoints[1]
 
-        val c1 = characterRegistry.get(p1CharId)
-        val c2 = characterRegistry.get(p2CharId)
+        val base1 = characterRegistry.get(p1CharId)
+        val base2 = characterRegistry.get(p2CharId)
+        val c1 = base1.copy(
+            bodyColorHex = saveManager.getP1ColorHex(),
+            accentColorHex = saveManager.getP1AccentHex(),
+            accessory = saveManager.getP1HeadStyle()
+        )
+        val c2 = base2.copy(
+            bodyColorHex = saveManager.getP2ColorHex(),
+            accentColorHex = saveManager.getP2AccentHex(),
+            accessory = saveManager.getP2HeadStyle()
+        )
 
         val rig1 = RagdollBuilder.build(physicsWorld.world, 1, Vector2(sp1.x, sp1.y), balance.ragdoll)
         val rig2 = RagdollBuilder.build(physicsWorld.world, 2, Vector2(sp2.x, sp2.y), balance.ragdoll)
@@ -911,8 +921,18 @@ class StickClashGame(
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
 
-        val c1 = characterRegistry.get(p1CharId)
-        val c2 = characterRegistry.get(p2CharId)
+        val base1 = characterRegistry.get(p1CharId)
+        val base2 = characterRegistry.get(p2CharId)
+        val c1 = base1.copy(
+            bodyColorHex = saveManager.getP1ColorHex(),
+            accentColorHex = saveManager.getP1AccentHex(),
+            accessory = saveManager.getP1HeadStyle()
+        )
+        val c2 = base2.copy(
+            bodyColorHex = saveManager.getP2ColorHex(),
+            accentColorHex = saveManager.getP2AccentHex(),
+            accessory = saveManager.getP2HeadStyle()
+        )
 
         val alpha = physicsWorld.interpolationAlpha
         MapRenderer.renderBackground(shapeRenderer, worldBatch, mapAssets, camera, currentMap, totalElapsedSeconds.toFloat())

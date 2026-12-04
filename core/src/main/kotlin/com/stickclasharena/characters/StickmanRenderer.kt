@@ -78,8 +78,9 @@ class StickmanRenderer {
         val runSwing = if (isGrounded) sin(animTime * 12f) * 0.55f * speedRatio else 0.25f
         val atkSwing = if (attackAnimTimer > 0f) (attackAnimTimer / 0.22f) * 1.15f * facingDir else 0f
 
-        // Pass 1: Thick black outline with rounded ends
-        shapeRenderer.color = outlineColor
+        // Pass 1: Thick outline (crisp white for dark/obsidian fighters, dark navy otherwise)
+        val isDarkBody = (chosenColor.r + chosenColor.g + chosenColor.b) < 0.75f
+        shapeRenderer.color = if (isDarkBody) Color.WHITE else outlineColor
         drawBodyPass(shapeRenderer, rig, dim, alpha, scaleX, scaleY, outlinePad, blend, runSwing, atkSwing)
 
         // Pass 2: Flat color inner fill with rounded ends
@@ -236,6 +237,53 @@ class StickmanRenderer {
             "FLOWER_PIN" -> sr.circle(hx - dir * 0.18f * scale, hy + 0.18f * scale, 0.10f * scale, 8)
             "GEAR_VISOR" -> sr.rect(hx - 0.16f * scale, hy - 0.02f * scale, 0.34f * scale, 0.12f * scale)
             "GLOWING_EYES" -> sr.circle(hx + dir * 0.12f * scale, hy + 0.05f * scale, 0.065f * scale, 8)
+            // Cosmetic head skins from cosmetics.json
+            "TOP_HAT" -> {
+                val topY = hy + dim.headRadius * scale * 0.85f
+                sr.color = Color.valueOf("#1C2434")
+                sr.rect(hx - 0.24f * scale, topY, 0.48f * scale, 0.06f * scale)
+                sr.rect(hx - 0.14f * scale, topY + 0.05f * scale, 0.28f * scale, 0.22f * scale)
+                sr.color = ch.accentColor
+                sr.rect(hx - 0.14f * scale, topY + 0.05f * scale, 0.28f * scale, 0.05f * scale)
+            }
+            "CROWN" -> {
+                val topY = hy + dim.headRadius * scale * 0.85f
+                sr.color = Color.valueOf("#FFD23F")
+                sr.rect(hx - 0.18f * scale, topY, 0.36f * scale, 0.09f * scale)
+                sr.triangle(hx - 0.18f * scale, topY + 0.09f * scale, hx - 0.10f * scale, topY + 0.24f * scale, hx - 0.02f * scale, topY + 0.09f * scale)
+                sr.triangle(hx - 0.06f * scale, topY + 0.09f * scale, hx, topY + 0.27f * scale, hx + 0.06f * scale, topY + 0.09f * scale)
+                sr.triangle(hx + 0.02f * scale, topY + 0.09f * scale, hx + 0.10f * scale, topY + 0.24f * scale, hx + 0.18f * scale, topY + 0.09f * scale)
+            }
+            "HEADBAND" -> sr.rect(hx - 0.18f * scale, hy + 0.05f * scale, 0.36f * scale, 0.07f * scale)
+            "CAP" -> {
+                val topY = hy + dim.headRadius * scale * 0.65f
+                sr.rect(hx - 0.17f * scale, topY, 0.34f * scale, 0.14f * scale)
+                sr.rect(hx, topY, dir * 0.30f * scale, 0.05f * scale)
+            }
+            "WIZARD_HAT" -> {
+                val topY = hy + dim.headRadius * scale * 0.85f
+                sr.rect(hx - 0.24f * scale, topY, 0.48f * scale, 0.05f * scale)
+                sr.triangle(hx - 0.16f * scale, topY + 0.04f * scale, hx, topY + 0.36f * scale, hx + 0.16f * scale, topY + 0.04f * scale)
+            }
+            "VIKING_HELM" -> {
+                val topY = hy + dim.headRadius * scale * 0.70f
+                sr.color = Color.valueOf("#9BA7B8")
+                sr.rect(hx - 0.18f * scale, topY, 0.36f * scale, 0.14f * scale)
+                sr.color = Color.WHITE
+                sr.triangle(hx - 0.16f * scale, topY + 0.12f * scale, hx - 0.28f * scale, topY + 0.30f * scale, hx - 0.08f * scale, topY + 0.14f * scale)
+                sr.triangle(hx + 0.16f * scale, topY + 0.12f * scale, hx + 0.28f * scale, topY + 0.30f * scale, hx + 0.08f * scale, topY + 0.14f * scale)
+            }
+            "HALO" -> {
+                val topY = hy + dim.headRadius * scale * 1.45f
+                sr.color = Color.valueOf("#FFE84D")
+                sr.ellipse(hx - 0.18f * scale, topY, 0.36f * scale, 0.09f * scale)
+            }
+            "NINJA_HOOD" -> {
+                sr.color = Color.valueOf("#1A2130")
+                sr.rect(hx - 0.18f * scale, hy - 0.06f * scale, 0.36f * scale, 0.24f * scale)
+                sr.color = ch.accentColor
+                sr.rect(hx - 0.18f * scale, hy + 0.06f * scale, 0.36f * scale, 0.05f * scale)
+            }
         }
     }
 }

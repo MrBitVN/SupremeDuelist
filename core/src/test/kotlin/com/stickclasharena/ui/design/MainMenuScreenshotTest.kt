@@ -117,7 +117,7 @@ class MainMenuScreenshotTest {
                     val (sL, sR, sT, sB) = insets
                     menu.resize(w, h, sL, sR, sT, sB)
                     val tiles = listOf(
-                        menu.tileShop, menu.tileDailyGifts,
+                        menu.tileDailyGifts,
                         menu.tileBattleMode, menu.tileMapEditor, menu.tileMiniGame,
                         menu.tile1Player, menu.tile2Player, menu.tile3Player, menu.tile4Player,
                         menu.tileBossFight, menu.tileSurvival

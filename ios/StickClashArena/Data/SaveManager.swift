@@ -113,17 +113,13 @@ final class SaveManager: ObservableObject {
         playerLevel = next
     }
 
-    func isWeaponUnlocked(_ id: String, unlockCost: Int) -> Bool {
-        unlockCost == 0 || unlockedSet(Keys.unlockedWeapons).contains(id)
-    }
+    func isWeaponUnlocked(_ id: String, unlockCost: Int) -> Bool { true }
 
     func unlockWeapon(_ id: String) {
         addToSet(Keys.unlockedWeapons, id)
     }
 
-    func isCosmeticUnlocked(_ id: String, unlockCost: Int) -> Bool {
-        unlockCost == 0 || unlockedSet(Keys.unlockedCosmetics).contains(id)
-    }
+    func isCosmeticUnlocked(_ id: String, unlockCost: Int) -> Bool { true }
 
     func unlockCosmetic(_ id: String) {
         addToSet(Keys.unlockedCosmetics, id)

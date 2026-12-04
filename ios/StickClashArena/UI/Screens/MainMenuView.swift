@@ -130,10 +130,6 @@ struct MainMenuView: View {
 
     private var leftColumn: some View {
         VStack(alignment: .leading, spacing: 14) {
-            menuTile("Shop", icon: "bag.fill", color: DesignTokens.Colors.tileSlate, width: 120, height: 64) {
-                router.screen = .shop
-            }
-
             menuTile(
                 "Daily Gifts",
                 icon: "gift.fill",

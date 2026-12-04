@@ -262,7 +262,7 @@ class PickerPanelView(
         val dy = y - lastTouchY
         lastTouchY = y
         totalDragDist += abs(dy)
-        if (totalDragDist > 8f * relScale) {
+        if (totalDragDist > 22f * relScale) {
             pressedCardIdx = -1
         }
         // Dragging finger up scrolls down (increases scrollY)

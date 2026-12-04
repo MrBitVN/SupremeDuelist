@@ -64,8 +64,7 @@ class MainMenuView(
     private val rewardVideoBounds = Rectangle()
     private val coinCounter = CoinCounter(Rectangle(), initialCoins = 0)
 
-    // Left column tiles
-    val tileShop = MenuTile(Rectangle(), "Shop", DesignTokens.Colors.tileSlate, "icon_shop")
+    // Left column tiles (Shop removed — all 32 weapons & cosmetics directly selectable in Match Setup)
     val tileDailyGifts = MenuTile(Rectangle(), "Daily Gifts", DesignTokens.Colors.tileYellow, "icon_gift", badgeRedDot = true)
     val tileBattleMode = MenuTile(Rectangle(), "Battle Mode", DesignTokens.Colors.tileSlate, "icon_glove")
     val tileMapEditor = MenuTile(Rectangle(), "Map Editor", DesignTokens.Colors.tileOrange, "icon_map")
@@ -85,7 +84,7 @@ class MainMenuView(
     val miniGameFootballTile = MenuTile(Rectangle(), "Football", DesignTokens.Colors.tileGreen, "icon_soccer")
     val miniGameBasketballTile = MenuTile(Rectangle(), "Basketball", DesignTokens.Colors.tileOrange, "icon_soccer")
 
-    private val leftSlideTiles = listOf(tileShop, tileDailyGifts, tileBattleMode, tileMapEditor, tileMiniGame)
+    private val leftSlideTiles = listOf(tileDailyGifts, tileBattleMode, tileMapEditor, tileMiniGame)
     private val rightSlideTiles = listOf(tile1Player, tile2Player, tile3Player, tile4Player, tileSurvival, tileBossFight)
     val allTiles = leftSlideTiles + rightSlideTiles
 
@@ -179,8 +178,7 @@ class MainMenuView(
         val leftX = safeL + usableW * 0.042f
         val leftTileW = usableW * 0.122f
         val leftTileH = usableH * 0.140f
-        tileShop.bounds.set(leftX, safeB + usableH * 0.545f, leftTileW, leftTileH)
-        tileDailyGifts.bounds.set(leftX, safeB + usableH * 0.285f, leftTileW, leftTileH)
+        tileDailyGifts.bounds.set(leftX, safeB + usableH * 0.420f, leftTileW, leftTileH)
 
         // Bottom-left row: 3 action tiles (Battle Mode, Map Editor, Mini-Game)
         val smallW = usableW * 0.112f
@@ -302,7 +300,6 @@ class MainMenuView(
                     tileBattleMode -> onOpenBattleMode()
                     tileMapEditor -> onOpenMapEditor()
                     tileMiniGame -> miniGameChooserOpen = true
-                    tileShop -> onOpenShop()
                     tileDailyGifts -> {
                         if (saveManager.claimDailyGift(100)) {
                             tileDailyGifts.badgeRedDot = false

@@ -79,21 +79,33 @@ class MatchSetupView(
     )
     private val headStyles = listOf("NONE", "TOP_HAT", "CROWN", "HEADBAND")
 
-    private var p1Color1: Color = Color.valueOf("#00F5FF") // Cyan default
-    private var p1Color2: Color = Color.valueOf("#FF4242")
-    private var p1HeadStyle: String = "NONE"
+    private var p1Color1: Color = runCatching { Color.valueOf(saveManager.getP1ColorHex()) }.getOrDefault(Color.valueOf("#00F5FF"))
+    private var p1Color2: Color = runCatching { Color.valueOf(saveManager.getP1AccentHex()) }.getOrDefault(Color.valueOf("#FF4242"))
+    private var p1HeadStyle: String = saveManager.getP1HeadStyle()
 
-    private var p2Color1: Color = Color.valueOf("#FFEE14") // Yellow default
-    private var p2Color2: Color = Color.valueOf("#00F5FF")
-    private var p2HeadStyle: String = "NONE"
+    private var p2Color1: Color = runCatching { Color.valueOf(saveManager.getP2ColorHex()) }.getOrDefault(Color.valueOf("#FFEE14"))
+    private var p2Color2: Color = runCatching { Color.valueOf(saveManager.getP2AccentHex()) }.getOrDefault(Color.valueOf("#00F5FF"))
+    private var p2HeadStyle: String = saveManager.getP2HeadStyle()
 
     fun setPlayerColor(playerIdx: Int, slot: Int, hex: String) {
         val c = runCatching { Color.valueOf(hex) }.getOrDefault(Color.CYAN)
         if (playerIdx == 0) {
-            if (slot == 0) p1Color1 = c else p1Color2 = c
+            if (slot == 0) {
+                p1Color1 = c
+                saveManager.setP1ColorHex(hex)
+            } else {
+                p1Color2 = c
+                saveManager.setP1AccentHex(hex)
+            }
             triggerP1Pop()
         } else {
-            if (slot == 0) p2Color1 = c else p2Color2 = c
+            if (slot == 0) {
+                p2Color1 = c
+                saveManager.setP2ColorHex(hex)
+            } else {
+                p2Color2 = c
+                saveManager.setP2AccentHex(hex)
+            }
             triggerP2Pop()
         }
     }
@@ -101,9 +113,11 @@ class MatchSetupView(
     fun setPlayerHead(playerIdx: Int, style: String) {
         if (playerIdx == 0) {
             p1HeadStyle = style
+            saveManager.setP1HeadStyle(style)
             triggerP1Pop()
         } else {
             p2HeadStyle = style
+            saveManager.setP2HeadStyle(style)
             triggerP2Pop()
         }
     }
@@ -349,7 +363,7 @@ class MatchSetupView(
         }
 
         if (p1Dropdown.bounds.contains(x, y)) {
-            onCycleP1Char()
+            onOpenPicker(PickerKind.WEAPON, 0)
             triggerP1Pop()
             return true
         }
@@ -359,7 +373,7 @@ class MatchSetupView(
             } else if (mode == GameModeType.ONE_VS_AI) {
                 onCycleDifficulty()
             } else {
-                onCycleP2Char()
+                onOpenPicker(PickerKind.WEAPON, 1)
             }
             triggerP2Pop()
             return true
@@ -381,18 +395,22 @@ class MatchSetupView(
         }
 
         if (p1RandomBounds.contains(x, y)) {
-            p1Color1 = paletteColors.random(Random)
-            p1Color2 = paletteColors.random(Random)
-            p1HeadStyle = headStyles.random(Random)
-            onCycleP1Weapon()
+            val diceSplitX = p1RandomBounds.x + p1RandomBounds.width * 0.72f
+            if (x < diceSplitX) {
+                onOpenPicker(PickerKind.WEAPON, 0)
+            } else {
+                onCycleP1Weapon()
+            }
             triggerP1Pop()
             return true
         }
         if (p2RandomBounds.contains(x, y)) {
-            p2Color1 = paletteColors.random(Random)
-            p2Color2 = paletteColors.random(Random)
-            p2HeadStyle = headStyles.random(Random)
-            onCycleP2Weapon()
+            val diceSplitX = p2RandomBounds.x + p2RandomBounds.width * 0.72f
+            if (x < diceSplitX) {
+                onOpenPicker(PickerKind.WEAPON, 1)
+            } else {
+                onCycleP2Weapon()
+            }
             triggerP2Pop()
             return true
         }
@@ -576,8 +594,8 @@ class MatchSetupView(
 
         goButton.renderLabel(batch, currentAssets.fonts.big, relScale)
 
-        drawRandomBarOverlay(batch, currentAssets, p1RandomBounds)
-        drawRandomBarOverlay(batch, currentAssets, p2RandomBounds)
+        drawRandomBarOverlay(batch, currentAssets, p1RandomBounds, p1WpnName)
+        drawRandomBarOverlay(batch, currentAssets, p2RandomBounds, p2WpnName)
         batch.end()
     }
 
@@ -792,14 +810,14 @@ class MatchSetupView(
         UiPrimitives.drawRoundedRect(sr, rect.x, rect.y, rect.width, rect.height, 8f * relScale)
     }
 
-    private fun drawRandomBarOverlay(batch: SpriteBatch, assets: DesignAssets, rect: Rectangle) {
-        BigOutlinedText.drawCentered(
+    private fun drawRandomBarOverlay(batch: SpriteBatch, assets: DesignAssets, rect: Rectangle, label: String) {
+        BigOutlinedText.drawCenteredFit(
             batch,
             assets.fonts.body,
-            "Random",
-            rect.x,
+            label,
+            rect.x + 4f * relScale,
             rect.y,
-            rect.width * 0.72f,
+            rect.width * 0.70f,
             rect.height
         )
         assets.icon("icon_dice")?.let { dice ->

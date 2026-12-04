@@ -88,6 +88,12 @@ class SaveManager(
         private const val KEY_P2_RANDOM_WPN = "p2_random_wpn"
         private const val KEY_SPORTS_DURATION = "sports_duration_sec"
         private const val KEY_SPORTS_TARGET_SCORE = "sports_target_score"
+        private const val KEY_P1_COLOR_HEX = "p1_color_hex"
+        private const val KEY_P1_ACCENT_HEX = "p1_accent_hex"
+        private const val KEY_P1_HEAD_STYLE = "p1_head_style"
+        private const val KEY_P2_COLOR_HEX = "p2_color_hex"
+        private const val KEY_P2_ACCENT_HEX = "p2_accent_hex"
+        private const val KEY_P2_HEAD_STYLE = "p2_head_style"
         private const val PREFIX_SURVIVAL_BEST = "survival_best_"
     }
 
@@ -145,20 +151,16 @@ class SaveManager(
         storage.flush()
     }
 
-    fun isWeaponUnlocked(id: String, unlockCost: Int): Boolean =
-        unlockCost <= 0 || getUnlockedSet(KEY_UNLOCKED_WEAPONS).contains(id)
+    fun isWeaponUnlocked(id: String, unlockCost: Int): Boolean = true
 
     fun unlockWeaponWithCoins(id: String, unlockCost: Int): Boolean {
-        if (isWeaponUnlocked(id, unlockCost)) return true
-        if (!spendCoins(unlockCost)) return false
         grantUnlock(KEY_UNLOCKED_WEAPONS, id)
         return true
     }
 
     fun unlockWeaponByAd(id: String) = grantUnlock(KEY_UNLOCKED_WEAPONS, id)
 
-    fun isCosmeticUnlocked(id: String, unlockCost: Int): Boolean =
-        unlockCost <= 0 || getUnlockedSet(KEY_UNLOCKED_COSMETICS).contains(id)
+    fun isCosmeticUnlocked(id: String, unlockCost: Int): Boolean = true
 
     fun unlockCosmeticWithCoins(id: String, unlockCost: Int): Boolean {
         if (isCosmeticUnlocked(id, unlockCost)) return true
@@ -273,4 +275,22 @@ class SaveManager(
 
     fun getSportsTargetScore(): Int = storage.getInt(KEY_SPORTS_TARGET_SCORE, 5)
     fun setSportsTargetScore(score: Int) { storage.putInt(KEY_SPORTS_TARGET_SCORE, score); storage.flush() }
+
+    fun getP1ColorHex(): String = storage.getString(KEY_P1_COLOR_HEX, "#00F5FF")
+    fun setP1ColorHex(hex: String) { storage.putString(KEY_P1_COLOR_HEX, hex); storage.flush() }
+
+    fun getP1AccentHex(): String = storage.getString(KEY_P1_ACCENT_HEX, "#FF4242")
+    fun setP1AccentHex(hex: String) { storage.putString(KEY_P1_ACCENT_HEX, hex); storage.flush() }
+
+    fun getP1HeadStyle(): String = storage.getString(KEY_P1_HEAD_STYLE, "NONE")
+    fun setP1HeadStyle(style: String) { storage.putString(KEY_P1_HEAD_STYLE, style); storage.flush() }
+
+    fun getP2ColorHex(): String = storage.getString(KEY_P2_COLOR_HEX, "#FFEE14")
+    fun setP2ColorHex(hex: String) { storage.putString(KEY_P2_COLOR_HEX, hex); storage.flush() }
+
+    fun getP2AccentHex(): String = storage.getString(KEY_P2_ACCENT_HEX, "#00F5FF")
+    fun setP2AccentHex(hex: String) { storage.putString(KEY_P2_ACCENT_HEX, hex); storage.flush() }
+
+    fun getP2HeadStyle(): String = storage.getString(KEY_P2_HEAD_STYLE, "NONE")
+    fun setP2HeadStyle(style: String) { storage.putString(KEY_P2_HEAD_STYLE, style); storage.flush() }
 }

@@ -25,7 +25,7 @@ struct RootRouterView: View {
             case .splash: SplashView()
             case .mainMenu: MainMenuView()
             case .preMatch: MatchSetupView()
-            case .shop: ShopView()
+            case .shop: MainMenuView()
             case .settings: SettingsView()
             case .mapEditor: MapEditorView()
             case .wifiLobby: WifiLobbyView()
