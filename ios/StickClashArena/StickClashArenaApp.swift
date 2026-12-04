@@ -2,9 +2,22 @@
 //          core/src/main/kotlin/com/stickclasharena/core/StickClashGame.kt
 
 import SwiftUI
+import UIKit
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    static var orientationLock: UIInterfaceOrientationMask = .landscape
+
+    func application(
+        _ application: UIApplication,
+        supportedInterfaceOrientationsFor window: UIWindow?
+    ) -> UIInterfaceOrientationMask {
+        Self.orientationLock
+    }
+}
 
 @main
 struct StickClashArenaApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var router = AppRouter()
 
     var body: some Scene {
@@ -12,6 +25,7 @@ struct StickClashArenaApp: App {
             RootRouterView()
                 .environmentObject(router)
                 .preferredColorScheme(.dark)
+                .statusBarHidden(true)
         }
     }
 }
@@ -33,5 +47,20 @@ struct RootRouterView: View {
             }
         }
         .animation(.easeOut(duration: DesignTokens.Motion.transitionSeconds), value: router.screen)
+        .onAppear {
+            enforceLandscape()
+        }
+    }
+
+    private func enforceLandscape() {
+        AppDelegate.orientationLock = .landscape
+        for scene in UIApplication.shared.connectedScenes {
+            if let windowScene = scene as? UIWindowScene {
+                if #available(iOS 16.0, *) {
+                    windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+                }
+                windowScene.windows.first?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            }
+        }
     }
 }
